@@ -129,7 +129,7 @@ pub fn find(tree: &Tree, os: Os, now: i64) -> ReclaimReport {
                 Matcher::PathSuffix(suffix) => {
                     node.kind == NodeKind::Dir
                         && path.len() >= suffix.len()
-                        && path[path.len() - suffix.len()..].iter().zip(suffix.iter()).all(|(a, b)| eq(a, b, ci))
+                        && path[path.len() - suffix.len()..].iter().zip(suffix.iter()).all(|(a, b)| *b == "*" || eq(a, b, ci))
                         // Do not match the scan root itself for TrashContents-style rules
                         // unless the user scanned that exact folder (still fine: contents only).
                         && (depth > 0 || rule.cleanup == Cleanup::TrashContents || rule.container)
@@ -319,8 +319,11 @@ mod tests {
 
     #[test]
     fn container_size_leaves_out_inner_matches() {
-        // ~/.cache/{pip (8 MiB, own rule), thumbnails (3 MiB)}
+        // ~/.cache/{pip (8 MiB, own rule), thumbnails (3 MiB)}; a project's own .cache is not matched.
         let mut t = Tree::new(PathBuf::from("/home/u"));
+        let proj = t.add(0, dir("proj"));
+        let pc = t.add(proj, dir(".cache"));
+        t.add(pc, file("p", 5 * MIB, 0));
         let c = t.add(0, dir(".cache"));
         let pip = t.add(c, dir("pip"));
         t.add(pip, file("wheel", 8 * MIB, 0));
