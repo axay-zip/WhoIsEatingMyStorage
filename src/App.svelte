@@ -1,6 +1,6 @@
 <!--
   Root component: start screen → scan progress → results
-  (chart + synced table + Ghost Space panel).
+  (chart + synced table + Ghost Space / History panel).
 -->
 <script lang="ts">
   import { onMount } from "svelte";
@@ -19,6 +19,11 @@
   import ConfirmTrash from "./lib/components/ConfirmTrash.svelte";
   import ContextMenu from "./lib/components/ContextMenu.svelte";
   import GhostPanel from "./lib/components/GhostPanel.svelte";
+  import HistoryPanel from "./lib/components/HistoryPanel.svelte";
+  import SettingsDialog from "./lib/components/SettingsDialog.svelte";
+  import { composeImage, copyImage, saveImage } from "./lib/export";
+  import { legendItems } from "./lib/viz/colors";
+  import { forecastText } from "./lib/trend";
   import Legend from "./lib/components/Legend.svelte";
   import PermissionBanner from "./lib/components/PermissionBanner.svelte";
   import ScanProgress from "./lib/components/ScanProgress.svelte";
@@ -41,6 +46,49 @@
   let menu = $state<{ node: VizNode; x: number; y: number } | null>(null);
   let trash = $state<{ node: VizNode; path: string; busy: boolean; error: string | null } | null>(null);
   let actionError = $state<string | null>(null);
+  let notice = $state<string | null>(null);
+  let showSettings = $state(false);
+  let sideTab = $state<"ghost" | "history">("ghost");
+  let chartView = $state<{ getCanvas(): HTMLCanvasElement } | undefined>();
+  let exporting = $state(false);
+
+  const viewLabels: Record<string, string> = { sunburst: "Sunburst", treemap: "Treemap", icicle: "Icicle" };
+
+  /** Saves or copies the current chart as a PNG with a title, the folder path and the legend. */
+  async function exportChart(kind: "save" | "copy") {
+    const canvas = chartView?.getCanvas();
+    if (!canvas || !app.view) return;
+    exporting = true;
+    actionError = null;
+    try {
+      const path = app.crumbs.length ? app.crumbs.map(([, n]) => n).join(" › ") : (app.info?.root ?? "");
+      const bytes = await composeImage(canvas, {
+        path,
+        subtitle: `${formatBytes(app.view.size)} ${app.prefs.sizeMode === "allocated" ? "on disk" : "content"} · ${viewLabels[app.prefs.viewMode]}`,
+        note: app.compare ? `Growth since ${new Date(app.compare.takenAt * 1000).toLocaleDateString()}` : undefined,
+        legend: legendItems(app.prefs.colorMode, dark),
+        dark,
+      });
+      if (kind === "copy") {
+        await copyImage(bytes);
+        notice = "Chart image copied to the clipboard.";
+      } else {
+        const saved = await saveImage(bytes, app.view.name);
+        if (saved) notice = `Saved ${saved}`;
+      }
+    } catch (e) {
+      actionError = `Could not ${kind} the image: ${e}`;
+    } finally {
+      exporting = false;
+    }
+  }
+
+  // Hide the "saved/copied" notice after a few seconds.
+  $effect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => (notice = null), 4000);
+    return () => clearTimeout(t);
+  });
 
   const selectedKey = $derived(app.selectedId != null ? String(app.selectedId) : null);
 
@@ -117,7 +165,7 @@
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if (app.phase !== "ready" || trash || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+    if (app.phase !== "ready" || trash || showSettings || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
     if (e.key === "1") setPref("viewMode", "sunburst");
     else if (e.key === "2") setPref("viewMode", "treemap");
     else if (e.key === "3") setPref("viewMode", "icicle");
@@ -137,6 +185,7 @@
   <PermissionBanner />
 
   {#if app.phase === "pick"}
+    <button class="btn gear-float" onclick={() => (showSettings = true)} title="Settings" aria-label="Settings">⚙ Settings</button>
     <VolumePicker />
   {:else if app.phase === "scanning"}
     <ScanProgress />
@@ -150,7 +199,17 @@
           {#if app.info?.volume}
             · drive {formatBytes(app.info.volume.used)} used of {formatBytes(app.info.volume.total)}
           {/if}
+          {#if app.trend?.forecast?.daysToFull != null}
+            · <button class="forecast" onclick={() => (sideTab = "history")} title={forecastText(app.trend.forecast, app.trend.samples.length)}>
+              full in ~{Math.round(app.trend.forecast.daysToFull)} days
+            </button>
+          {/if}
         </div>
+      </div>
+      <div class="head-actions">
+        <button class="btn" disabled={exporting} onclick={() => exportChart("save")} title="Save the chart as a PNG image (includes the folder path)">Save image…</button>
+        <button class="btn" disabled={exporting} onclick={() => exportChart("copy")} title="Copy the chart image to the clipboard (includes the folder path)">Copy image</button>
+        <button class="btn" onclick={() => (showSettings = true)} title="Settings" aria-label="Settings">⚙</button>
       </div>
     </header>
 
@@ -165,6 +224,7 @@
           {#key app.prefs.viewMode}
             <div class="layer" transition:fade={{ duration: 250 }}>
               <CanvasView
+                bind:this={chartView}
                 renderer={renderers[app.prefs.viewMode]}
                 root={app.view}
                 orientation={app.prefs.icicleOrientation}
@@ -187,7 +247,17 @@
 
       <aside class="side">
         <TreeTable {dark} oncontext={(node, x, y) => (menu = { node, x, y })} />
-        <GhostPanel />
+        <div class="lower">
+          <div class="tabs" role="tablist">
+            <button role="tab" aria-selected={sideTab === "ghost"} class:active={sideTab === "ghost"} onclick={() => (sideTab = "ghost")}>Ghost Space</button>
+            <button role="tab" aria-selected={sideTab === "history"} class:active={sideTab === "history"} onclick={() => (sideTab = "history")}>
+              History{app.history.length > 1 ? ` (${app.history.length - 1})` : ""}
+            </button>
+          </div>
+          <div class="tabbody">
+            {#if sideTab === "ghost"}<GhostPanel />{:else}<HistoryPanel />{/if}
+          </div>
+        </div>
       </aside>
     </main>
   {/if}
@@ -211,6 +281,8 @@
   {#if trash}
     <ConfirmTrash node={trash.node} path={trash.path} busy={trash.busy} error={trash.error} onconfirm={confirmTrash} oncancel={() => (trash = null)} />
   {/if}
+  {#if showSettings}<SettingsDialog onclose={() => (showSettings = false)} />{/if}
+  {#if notice}<div class="toast small" role="status">{notice}</div>{/if}
   {#if actionError}
     <div class="toast error small" role="alert">
       {actionError} <button class="link" onclick={() => (actionError = null)}>dismiss</button>
@@ -279,9 +351,61 @@
     border-radius: 14px;
     padding: 12px 8px 12px 8px;
   }
-  .side :global(.ghost) {
-    max-height: 38vh;
-    padding: 10px 6px 0;
+  .lower {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: 42vh;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 0 6px 8px;
+  }
+  .tabs button {
+    border: 0;
+    background: none;
+    color: var(--text-2);
+    font: inherit;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .tabs button.active {
+    background: var(--track);
+    color: var(--text);
+  }
+  .tabbody {
+    overflow: auto;
+    min-height: 0;
+    padding: 0 6px;
+  }
+  .tabbody :global(.ghost) {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .head-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+  }
+  .forecast {
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    color: var(--warn);
+    cursor: pointer;
+    text-decoration: underline dotted;
+  }
+  .gear-float {
+    position: fixed;
+    top: 52px;
+    right: 18px;
+    z-index: 5;
   }
   .toast {
     position: fixed;

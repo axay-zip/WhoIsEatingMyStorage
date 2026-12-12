@@ -92,15 +92,58 @@ export function mix(hex: string, toward: string, t: number): string {
   return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
 }
 
+/** Growth (diverging): red = grew, blue = shrank, grey = about the same or unknown. */
+const RED_RAMP = ["#f6c2c2", "#f08a8a", "#ec4647", "#b8292b"];
+const BLUE_DIVERGING = ["#b6d5f8", "#6aabf1", "#257de0", "#0f4a96"];
+const GROWTH_NEUTRAL = { light: "#dedfe3", dark: "#3a3d45" };
+const MIB = 1024 * 1024;
+/** Lower bounds of the 4 magnitude steps; below the first is "about the same". */
+export const GROWTH_STEPS = [MIB, 100 * MIB, 1024 * MIB, 10 * 1024 * MIB];
+export const GROWTH_LABELS = ["< 1 MB change", "1–100 MB", "100 MB–1 GB", "1–10 GB", "> 10 GB"];
+
+/** 0 = about the same, 1..4 = growing magnitude. */
+export function growthStep(delta: number | null): number {
+  if (delta == null) return 0;
+  const a = Math.abs(delta);
+  let s = 0;
+  for (const limit of GROWTH_STEPS) if (a >= limit) s++;
+  return s;
+}
+
+export function growthColor(delta: number | null, dark: boolean): string {
+  const s = growthStep(delta);
+  if (s === 0) return dark ? GROWTH_NEUTRAL.dark : GROWTH_NEUTRAL.light;
+  return ((delta ?? 0) > 0 ? RED_RAMP : BLUE_DIVERGING)[s - 1];
+}
+
 export const SURFACE = { light: "#ffffff", dark: "#16181d" };
 
 /** Fill colour for a node in the chosen colour mode. Folders are a softer tint of their colour. */
 export function colorFor(node: VizNode, depth: number, mode: ColorMode, nowSecs: number, dark: boolean): string {
   if (node.id == null) return dark ? NEUTRAL_DARK : NEUTRAL_LIGHT; // folded "smaller items"
+  if (mode === "growth") return growthColor(node.kind === "dir" ? node.delta : null, dark);
   let base: string;
   if (mode === "type") base = categoryColor(node.kind === "file" ? categoryOf(node.ext) : dominantCategory(node), dark);
   else if (mode === "age") base = ageColor(ageBucket(node.modified, nowSecs));
   else base = depthColor(depth, dark);
   if (node.kind === "dir" && mode !== "depth") return mix(base, dark ? SURFACE.dark : SURFACE.light, 0.35);
   return base;
+}
+
+/** Legend entries for a colour mode (shared by the on-screen legend and image export). */
+export function legendItems(mode: ColorMode, dark: boolean): { label: string; color: string }[] {
+  if (mode === "type")
+    return [...CATEGORIES.map((c) => ({ label: c, color: categoryColor(c, dark) })), { label: "other", color: categoryColor("other", dark) }];
+  if (mode === "age") return AGE_LABELS.map((label, i) => ({ label, color: ageColor(i) }));
+  if (mode === "growth") {
+    const MIB = 1024 * 1024;
+    return [
+      { label: "grew > 1 GB", color: growthColor(2 * 1024 * MIB, dark) },
+      { label: "grew 1 MB–1 GB", color: growthColor(50 * MIB, dark) },
+      { label: "about the same / unknown", color: growthColor(0, dark) },
+      { label: "shrank 1 MB–1 GB", color: growthColor(-50 * MIB, dark) },
+      { label: "shrank > 1 GB", color: growthColor(-2 * 1024 * MIB, dark) },
+    ];
+  }
+  return [0, 1, 2, 3, 4, 5].map((d) => ({ label: d === 0 ? "top" : `level ${d}`, color: depthColor(d, dark) }));
 }

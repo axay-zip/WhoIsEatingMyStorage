@@ -42,6 +42,7 @@
       <option value="type">File type</option>
       <option value="age">Last modified</option>
       <option value="depth">Folder depth</option>
+      <option value="growth" disabled={!app.compare}>Growth{app.compare ? "" : " (compare a scan first)"}</option>
     </select>
   </label>
   <label class="small">

@@ -2,6 +2,9 @@
 import * as api from "./api";
 import type {
   ColorMode,
+  Grower,
+  SnapshotMeta,
+  UsageTrend,
   GhostReport,
   IcicleOrientation,
   ScanInfo,
@@ -28,7 +31,7 @@ const DEFAULT_PREFS: Prefs = { viewMode: "sunburst", icicleOrientation: "icicle"
 const ALLOWED: { [K in keyof Prefs]: readonly Prefs[K][] } = {
   viewMode: ["sunburst", "treemap", "icicle"],
   icicleOrientation: ["icicle", "flame"],
-  colorMode: ["type", "age", "depth"],
+  colorMode: ["type", "age", "depth", "growth"],
   sizeMode: ["allocated", "logical"],
 };
 
@@ -45,6 +48,12 @@ export const app = $state({
   hoveredKey: null as string | null,
   selectedId: null as number | null,
   prefs: { ...DEFAULT_PREFS } as Prefs,
+  // Phase 2
+  history: [] as SnapshotMeta[],
+  compare: null as SnapshotMeta | null,
+  growers: [] as Grower[],
+  shrinkers: [] as Grower[],
+  trend: null as UsageTrend | null,
 });
 
 function storage(): Storage | null {
@@ -114,8 +123,13 @@ export async function finishScan(scanId: number): Promise<void> {
   const [info, ghost] = await Promise.all([api.getScanInfo(scanId), api.getGhostReport(scanId)]);
   app.info = info;
   app.ghost = ghost;
+  app.compare = null;
+  app.growers = [];
+  app.shrinkers = [];
+  if (app.prefs.colorMode === "growth") app.prefs.colorMode = "type";
   await zoomTo(null);
   app.phase = "ready";
+  void loadHistory();
 }
 
 export function backToPicker(): void {
@@ -123,4 +137,40 @@ export function backToPicker(): void {
   app.phase = "pick";
   app.scanId = null;
   app.view = null;
+}
+
+// ---- Phase 2: history, comparison, trend ----
+
+/** Loads earlier scans of the current root and the drive's usage trend. */
+export async function loadHistory(): Promise<void> {
+  const root = app.info?.root;
+  if (!root) return;
+  const [history, trend] = await Promise.all([api.listHistory(root), api.getUsageTrend(root)]);
+  if (app.info?.root !== root) return;
+  app.history = history;
+  app.trend = trend;
+}
+
+/**
+ * Compares the current scan with an earlier snapshot (or stops comparing
+ * with null). Switches the colour mode to "growth" while comparing.
+ */
+export async function compareWith(snap: SnapshotMeta | null): Promise<void> {
+  if (app.scanId == null) return;
+  await api.setCompare(app.scanId, snap?.id ?? null);
+  app.compare = snap;
+  if (snap) {
+    const [growers, shrinkers] = await Promise.all([
+      api.getTopChanges(app.scanId, true, 12),
+      api.getTopChanges(app.scanId, false, 6),
+    ]);
+    app.growers = growers;
+    app.shrinkers = shrinkers;
+    app.prefs.colorMode = "growth";
+  } else {
+    app.growers = [];
+    app.shrinkers = [];
+    if (app.prefs.colorMode === "growth") setPref("colorMode", "type");
+  }
+  await zoomTo(app.zoomId);
 }

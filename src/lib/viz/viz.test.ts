@@ -21,6 +21,7 @@ function node(name: string, size: number, children: VizNode[] = [], kind: VizNod
     flags: 0,
     ext: kind === "file" ? name.split(".").pop() ?? null : null,
     dominantExt: null,
+    delta: null,
     hasChildren: children.length > 0,
     foldedCount: 0,
     children,
@@ -139,5 +140,18 @@ describe("icicle", () => {
   it("hitTest on the root row returns root", () => {
     const shapes = icicleRenderer.layout(sample(), opts);
     expect(icicleRenderer.hitTest(shapes, { x: 10, y: 5 }, opts)!.depth).toBe(0);
+  });
+});
+
+describe("growth colours", () => {
+  it("steps by magnitude and sign", async () => {
+    const { growthStep, growthColor } = await import("./colors");
+    const MIB = 1024 * 1024;
+    expect(growthStep(null)).toBe(0);
+    expect(growthStep(MIB / 2)).toBe(0);
+    expect(growthStep(5 * MIB)).toBe(1);
+    expect(growthStep(-20 * 1024 * MIB)).toBe(4);
+    expect(growthColor(5 * MIB, false)).not.toBe(growthColor(-5 * MIB, false));
+    expect(growthColor(0, true)).toBe(growthColor(null, true));
   });
 });
