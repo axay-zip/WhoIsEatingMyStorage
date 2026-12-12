@@ -8,8 +8,8 @@ rust-version.workspace = true
 [dependencies]
 plist = "=1.10.5"
 serde = { version = "=1.0.230", features = ["derive"] }
-wie-scanner = { version = "0.1.0", path = "../scanner" }
-wie-volumes = { version = "0.1.0", path = "../volumes" }
+wie-scanner = { path = "../scanner" }
+wie-volumes = { path = "../volumes" }
 
 [target."cfg(unix)".dependencies]
 libc = "=0.2.191"

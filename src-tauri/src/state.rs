@@ -9,6 +9,7 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 
 use wie_ghost::GhostReport;
+use wie_history::Baseline;
 use wie_scanner::{ScanCounters, ScanStats, Tree};
 use wie_volumes::VolumeInfo;
 
@@ -22,6 +23,8 @@ pub struct DoneScan {
     pub volume: Option<VolumeInfo>,
     pub stats: ScanStats,
     pub ghost: GhostReport,
+    /// Snapshot this scan is being compared with: (snapshot id, sizes).
+    pub baseline: RwLock<Option<(String, Baseline)>>,
 }
 
 pub enum ScanSlot {
@@ -99,6 +102,7 @@ mod tests {
             root: "/x".into(),
             volume: None,
             ghost: GhostReport::NotApplicable { reason: "test".into() },
+            baseline: RwLock::new(None),
         }
     }
 

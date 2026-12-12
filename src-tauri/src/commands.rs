@@ -11,12 +11,13 @@ use std::thread;
 use std::time::Duration;
 
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 use wie_ghost::{DetectCtx, GhostReport, build_report};
 use wie_scanner::{NodeId, ScanCounters, ScanOptions, ScanStats, SizeMode, VizNode, scan};
 use wie_volumes::VolumeInfo;
 
 use crate::permissions::{self, PermissionStatus};
+use crate::services::Services;
 use crate::state::{AppState, DoneScan, ScanId};
 
 /// Payload of the `scan-progress` event.
@@ -103,8 +104,10 @@ pub fn start_scan(app: AppHandle, state: State<'_, Arc<AppState>>, root: String)
                     ),
                     None => GhostReport::NotApplicable { reason: "Could not identify the drive for this folder.".into() },
                 };
+                // Save a snapshot for history and a usage sample for the forecast.
+                app.state::<Arc<Services>>().record_scan(&tree, volume.as_ref());
                 let done = ScanDone { scan_id: id, stats, root: root.to_string_lossy().into(), is_volume_root: is_root };
-                state.finish(id, DoneScan { tree: RwLock::new(tree), root, volume, stats, ghost });
+                state.finish(id, DoneScan { tree: RwLock::new(tree), root, volume, stats, ghost, baseline: RwLock::new(None) });
                 let _ = app.emit("scan-done", done);
             }
             Err(e) => {
@@ -137,7 +140,11 @@ pub fn get_view(
     let done = state.done(scan_id)?;
     let tree = done.tree.read().map_err(|e| e.to_string())?;
     let id = check_node(tree.len(), node_id.unwrap_or(tree.root()))?;
-    Ok(tree.view(id, depth.min(12), min_fraction, size_mode))
+    let base = done.baseline.read().map_err(|e| e.to_string())?;
+    Ok(match base.as_ref() {
+        Some((_, b)) => tree.view_with(id, depth.min(12), min_fraction, size_mode, &|n| b.delta(&tree, n)),
+        None => tree.view(id, depth.min(12), min_fraction, size_mode),
+    })
 }
 
 #[tauri::command]
