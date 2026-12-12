@@ -94,7 +94,7 @@ Known Phase 1 limits:
 |---|---|---|
 | 1 | Scanner, volumes, three views + view switcher, tree table, Ghost Space, trash/reveal, permission UX | `plans/2026-12-12-phase1-scanner-views-ghost.md` |
 | 2 | Scan history, snapshot diff, growth colouring, forecast, tray (no scheduled scans, by decision) | `plans/2026-12-13-phase2-history-growth-forecast.md` — done in 0.2.0 |
-| 3 | Smart reclaim rule engine | later |
+| 3 | Smart reclaim rule engine, themes, sidebar layout | `plans/2026-12-13-phase3-reclaim-themes-sidebar.md` — done in 0.3.0 |
 | 4 | Process attribution helper (per-OS, privileged) | later |
 | 5 | Fast scan backends (NTFS MFT, getattrlistbulk), Windows hardlink dedupe | later |
 | 6 | Android app, iOS viewer | later |
