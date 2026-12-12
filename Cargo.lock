@@ -4691,6 +4691,7 @@ dependencies = [
  "trash",
  "wie-ghost",
  "wie-history",
+ "wie-reclaim",
  "wie-scanner",
  "wie-volumes",
  "windows-sys 0.61.2",
@@ -4718,6 +4719,15 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+ "wie-scanner",
+]
+
+[[package]]
+name = "wie-reclaim"
+version = "0.2.0"
+dependencies = [
+ "serde",
+ "serde_json",
  "wie-scanner",
 ]
 

@@ -31,6 +31,11 @@ export interface DrawStyle {
   selectedKey: string | null;
   dark: boolean;
   nowSecs: number;
+  /** Theme colours: chart background (used for gaps) and neutral fill for the view root. */
+  surface: string;
+  track: string;
+  ink: string;
+  muted: string;
 }
 
 export interface ViewRenderer {

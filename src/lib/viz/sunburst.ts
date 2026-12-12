@@ -2,7 +2,7 @@
 // Clicking the centre zooms out; clicking a folder arc zooms into it.
 import { partition } from "d3-hierarchy";
 import { formatBytes } from "../format";
-import { colorFor, SURFACE } from "./colors";
+import { colorFor } from "./colors";
 import { keysFor, levelCount, makeShape, toHierarchy } from "./hierarchy";
 import { fitText, type DrawStyle, type LayoutOpts, type Shape, type ViewRenderer } from "./renderer";
 
@@ -34,7 +34,7 @@ export const sunburstRenderer: ViewRenderer = {
 
   draw(ctx, shapes, o, s: DrawStyle) {
     const { cx, cy } = geometry(o);
-    const surface = s.dark ? SURFACE.dark : SURFACE.light;
+    const surface = s.surface;
     ctx.lineJoin = "round";
     for (const sh of shapes) {
       ctx.globalAlpha = sh.alpha ?? 1;
@@ -47,14 +47,14 @@ export const sunburstRenderer: ViewRenderer = {
         ctx.closePath();
       }
       const hovered = sh.key === s.hoveredKey;
-      ctx.fillStyle = sh.depth === 0 ? (s.dark ? "#22252c" : "#f1f2f4") : colorFor(sh.node, sh.depth, s.colorMode, s.nowSecs, s.dark);
+      ctx.fillStyle = sh.depth === 0 ? s.track : colorFor(sh.node, sh.depth, s.colorMode, s.nowSecs, s.dark);
       ctx.fill();
       ctx.lineWidth = 1.5; // surface gap between neighbouring arcs
       ctx.strokeStyle = surface;
       ctx.stroke();
       if (hovered || sh.key === s.selectedKey) {
         ctx.lineWidth = 2.5;
-        ctx.strokeStyle = s.dark ? "#ffffff" : "#111111";
+        ctx.strokeStyle = s.ink;
         ctx.stroke();
       }
     }
@@ -83,12 +83,12 @@ function drawLabels(ctx: CanvasRenderingContext2D, shapes: Shape[], cx: number, 
   for (const sh of shapes) {
     if ((sh.alpha ?? 1) < 0.9) continue;
     if (sh.depth === 0) {
-      ctx.fillStyle = s.dark ? "#efefef" : "#191919";
+      ctx.fillStyle = s.ink;
       ctx.font = "600 13px system-ui, sans-serif";
       const w = sh.y1 * 1.6;
       ctx.fillText(fitText(ctx, sh.node.name.split(/[\\/]/).filter(Boolean).pop() ?? sh.node.name, w), cx, cy - 9);
       ctx.font = "12px system-ui, sans-serif";
-      ctx.fillStyle = s.dark ? "#9c9c9c" : "#666666";
+      ctx.fillStyle = s.muted;
       ctx.fillText(formatBytes(sh.node.size), cx, cy + 9);
       continue;
     }

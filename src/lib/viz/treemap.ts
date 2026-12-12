@@ -50,7 +50,7 @@ export const treemapRenderer: ViewRenderer = {
       ctx.fillRect(sh.x0, sh.y0, w, h);
       if (sh.key === s.hoveredKey || sh.key === s.selectedKey) {
         ctx.lineWidth = 2;
-        ctx.strokeStyle = s.dark ? "#ffffff" : "#111111";
+        ctx.strokeStyle = s.ink;
         ctx.strokeRect(sh.x0 + 1, sh.y0 + 1, w - 2, h - 2);
       }
       // Labels: folder names in the header strip, file names inside large leaves.
@@ -59,7 +59,7 @@ export const treemapRenderer: ViewRenderer = {
       ctx.textAlign = "left";
       if (!isLeaf && h > 2 * HEADER && w > 30) {
         ctx.font = "600 11px system-ui, sans-serif";
-        ctx.fillStyle = s.dark ? "#e8e8e8" : "#1a1a1a";
+        ctx.fillStyle = s.ink;
         ctx.fillText(fitText(ctx, sh.node.name, w - 8), sh.x0 + 4, sh.y0 + HEADER / 2 + 1);
       } else if (isLeaf && w > 40 && h > 18) {
         ctx.font = "11px system-ui, sans-serif";

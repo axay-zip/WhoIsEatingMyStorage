@@ -7,7 +7,6 @@
   import { formatBytes, ghostBarSegments } from "../format";
   import { app } from "../stores.svelte";
 
-  let open = $state(true);
   const report = $derived(app.ghost);
   const segments = $derived(report ? ghostBarSegments(report) : []);
   const colors: Record<string, string> = { scanned: "var(--accent)", item: "var(--ghost)", unexplained: "var(--track-strong)" };
@@ -23,14 +22,7 @@
 </script>
 
 <section class="ghost">
-  <button class="title" onclick={() => (open = !open)} aria-expanded={open}>
-    <span>{open ? "▾" : "▸"}</span> Ghost Space
-    {#if report?.type === "report"}
-      <span class="muted small">{formatBytes(report.gap)} not found by the scan</span>
-    {/if}
-  </button>
-
-  {#if open && report}
+  {#if report}
     {#if report.type === "notApplicable"}
       <p class="muted small">{report.reason}</p>
     {:else}

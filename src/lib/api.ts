@@ -3,6 +3,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
   AppInfo,
+  ReclaimReport,
+  ReclaimResult,
   GhostReport,
   Grower,
   Settings,
@@ -59,3 +61,9 @@ export const getTopChanges = (scanId: number, grew: boolean, limit: number) =>
   invoke<Grower[]>("get_top_changes", { scanId, grew, limit });
 export const getUsageTrend = (root: string) => invoke<UsageTrend | null>("get_usage_trend", { root });
 export const savePng = (path: string, dataBase64: string) => invoke<void>("save_png", { path, dataBase64 });
+
+// ---- Phase 3 ----
+export const recentScans = () => invoke<SnapshotMeta[]>("recent_scans");
+export const getReclaim = (scanId: number) => invoke<ReclaimReport>("get_reclaim", { scanId });
+export const reclaim = (scanId: number, picks: { ruleId: string; nodeId: number }[]) =>
+  invoke<ReclaimResult>("reclaim", { scanId, picks });

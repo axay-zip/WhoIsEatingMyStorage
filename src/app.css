@@ -1,55 +1,148 @@
-/* Global theme tokens (light default, dark via prefers-color-scheme). */
-:root {
-  color-scheme: light dark;
-  --bg: #f4f5f7;
+/*
+  Theme tokens. Each [data-theme] sets the same variables; components use
+  only the variables. The chart palette is chosen in viz/colors.ts from the
+  theme's light/dark base.
+*/
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eef1f5;
   --panel: #ffffff;
-  --border: #e1e3e8;
-  --track: #eceef2;
-  --track-strong: #c9ccd3;
-  --text: #191919;
-  --text-2: #555a63;
-  --text-3: #8a8f98;
-  --accent: #257de0;
-  --accent-soft: rgba(37, 125, 224, 0.14);
+  --sidebar: #e3e8ef;
+  --sidebar-ink: #17212b;
+  --sidebar-muted: #5a6573;
+  --sidebar-active: #ffffff;
+  --border: #d5dbe3;
+  --track: #e6eaf0;
+  --track-strong: #c3cad4;
+  --text: #17212b;
+  --text-2: #5a6573;
+  --text-3: #8a94a2;
+  --accent: #2d6cdf;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(45, 108, 223, 0.13);
   --ghost: #6a4ce2;
-  --danger: #d93a3b;
-  --warn: #b26b00;
-  --good: #008a17;
-  --banner: #fff6e0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--text);
-  background: var(--bg);
+  --danger: #c2413b;
+  --warn: #b7791f;
+  --good: #1f8a4c;
+  --banner: #fff4dc;
+  --gauge-fill: #2d6cdf;
+  --gauge-warn: #c2413b;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, Ubuntu, sans-serif;
+  --font-display: system-ui, -apple-system, "Segoe UI Variable Display", "Segoe UI", Roboto, Ubuntu, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1115;
-    --panel: #16181d;
-    --border: #2a2e37;
-    --track: #22262e;
-    --track-strong: #3a3f4a;
-    --text: #efefef;
-    --text-2: #a9adb5;
-    --text-3: #6f7480;
-    --accent: #338ced;
-    --accent-soft: rgba(51, 140, 237, 0.2);
-    --ghost: #9887ef;
-    --danger: #eb6263;
-    --warn: #e0a640;
-    --good: #0aac23;
-    --banner: #2a2414;
-  }
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1318;
+  --panel: #171c23;
+  --sidebar: #12161c;
+  --sidebar-ink: #e6eaf0;
+  --sidebar-muted: #96a0ae;
+  --sidebar-active: #1f2530;
+  --border: #262d37;
+  --track: #1f2530;
+  --track-strong: #343c48;
+  --text: #e6eaf0;
+  --text-2: #96a0ae;
+  --text-3: #6b7482;
+  --accent: #5b8def;
+  --accent-ink: #0b1220;
+  --accent-soft: rgba(91, 141, 239, 0.18);
+  --ghost: #9887ef;
+  --danger: #eb6263;
+  --warn: #e0a640;
+  --good: #3dbe74;
+  --banner: #2a2414;
+  --gauge-fill: #5b8def;
+  --gauge-warn: #eb6263;
+}
+
+/* Funky: grape night, hot pink, sunshine yellow, bigger round corners. */
+[data-theme="funky"] {
+  color-scheme: dark;
+  --bg: #1b0f2e;
+  --panel: #2a174a;
+  --sidebar: #140a24;
+  --sidebar-ink: #fff4e8;
+  --sidebar-muted: #c7b3e6;
+  --sidebar-active: #3a1f66;
+  --border: #44287a;
+  --track: #351d5e;
+  --track-strong: #553386;
+  --text: #fff4e8;
+  --text-2: #d4c2ef;
+  --text-3: #9a83c4;
+  --accent: #ff4fa3;
+  --accent-ink: #1b0f2e;
+  --accent-soft: rgba(255, 79, 163, 0.2);
+  --ghost: #ffd23f;
+  --danger: #ff6b6b;
+  --warn: #ffd23f;
+  --good: #4ee6a8;
+  --banner: #3b1d63;
+  --gauge-fill: #ffd23f;
+  --gauge-warn: #ff4fa3;
+  --radius: 20px;
+  --radius-sm: 12px;
+  --font: ui-rounded, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: ui-rounded, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+}
+
+/* Sea Glass: frosted mint surfaces, deep teal ink and accent. */
+[data-theme="seaglass"] {
+  color-scheme: light;
+  --bg: #e3f1ee;
+  --panel: #f7fbfa;
+  --sidebar: #cfe6e1;
+  --sidebar-ink: #12302e;
+  --sidebar-muted: #4c6b68;
+  --sidebar-active: #f7fbfa;
+  --border: #bfd9d4;
+  --track: #dcede9;
+  --track-strong: #a9cdc6;
+  --text: #12302e;
+  --text-2: #4c6b68;
+  --text-3: #7d9a96;
+  --accent: #0f7c78;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(15, 124, 120, 0.14);
+  --ghost: #5b4bc4;
+  --danger: #c2413b;
+  --warn: #a86a12;
+  --good: #1f8a4c;
+  --banner: #fff3d6;
+  --gauge-fill: #0f7c78;
+  --gauge-warn: #c2413b;
+  --radius: 14px;
+  --radius-sm: 9px;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
+  height: 100%;
   overflow: hidden;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
 .muted {
@@ -64,6 +157,9 @@ body {
 .error {
   color: var(--danger);
 }
+.num {
+  font-variant-numeric: tabular-nums;
+}
 
 .btn {
   font: inherit;
@@ -71,7 +167,7 @@ body {
   border: 1px solid var(--border);
   background: var(--panel);
   color: var(--text);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 6px 12px;
   cursor: pointer;
 }
@@ -79,6 +175,58 @@ body {
   border-color: var(--accent);
 }
 .btn:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: default;
+}
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.btn.danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* A page inside the content area. */
+.page {
+  height: 100%;
+  overflow: auto;
+  padding: 26px 32px 32px;
+}
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.page-head h1 {
+  font-size: 24px;
+  margin: 0;
+}
+.page-head p {
+  margin: 4px 0 0;
+  max-width: 70ch;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
