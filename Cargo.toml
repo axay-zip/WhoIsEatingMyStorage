@@ -1,0 +1,18 @@
+# Cargo workspace: three pure-Rust library crates plus the Tauri app crate.
+[workspace]
+members = ["crates/scanner", "crates/volumes", "crates/ghost", "src-tauri"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.94"
+
+# Release profile tuned for a small, fast binary (from the Tauri app template).
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
