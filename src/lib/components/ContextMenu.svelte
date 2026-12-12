@@ -31,10 +31,10 @@
     z-index: 30;
     min-width: 180px;
     background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius-sm);
     padding: 4px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-pop);
     display: flex;
     flex-direction: column;
   }

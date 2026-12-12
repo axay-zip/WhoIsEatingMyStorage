@@ -44,8 +44,8 @@
   .dialog {
     width: min(520px, 92vw);
     background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    border: var(--border-w) solid var(--border);
+    border-radius: var(--radius-sm);
     padding: 20px;
   }
   h3 {

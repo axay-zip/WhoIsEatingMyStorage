@@ -112,6 +112,10 @@ No other code was copied from other projects or websites.
 
 ## Fonts and icons
 
-- **Fonts:** none bundled. The UI uses the operating system's own fonts (`system-ui`).
+- **Fonts:** none bundled. The UI uses fonts that come with the operating system: `system-ui`, and in some
+  themes Impact, Trebuchet MS, Arial Black and the system monospace font. If a font is missing, the next one
+  in the list (or the system font) is used.
+- **Emoji** (Funky 90s sidebar icons) are the operating system's emoji font; none are bundled.
+- **Funky 90s background pattern:** original SVG drawn for this project (in `src/app.css`), MIT.
 - **App icon:** original artwork made for this project ([assets/app-icon.svg](assets/app-icon.svg)), MIT like the rest
   of the project. The platform icon files in `src-tauri/icons/` were generated from it with `tauri icon`.

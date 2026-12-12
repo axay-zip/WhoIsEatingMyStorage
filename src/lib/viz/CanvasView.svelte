@@ -16,7 +16,7 @@
     colorMode: ColorMode;
     dark: boolean;
     /** Theme colours for the canvas (see DrawStyle). */
-    palette: { surface: string; track: string; ink: string; muted: string };
+    palette: { surface: string; track: string; ink: string; muted: string; gap: string; gapW: number };
     hoveredKey: string | null;
     selectedKey: string | null;
     onhover: (shape: Shape | null, x: number, y: number) => void;

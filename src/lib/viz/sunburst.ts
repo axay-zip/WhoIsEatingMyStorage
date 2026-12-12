@@ -34,7 +34,6 @@ export const sunburstRenderer: ViewRenderer = {
 
   draw(ctx, shapes, o, s: DrawStyle) {
     const { cx, cy } = geometry(o);
-    const surface = s.surface;
     ctx.lineJoin = "round";
     for (const sh of shapes) {
       ctx.globalAlpha = sh.alpha ?? 1;
@@ -49,8 +48,8 @@ export const sunburstRenderer: ViewRenderer = {
       const hovered = sh.key === s.hoveredKey;
       ctx.fillStyle = sh.depth === 0 ? s.track : colorFor(sh.node, sh.depth, s.colorMode, s.nowSecs, s.dark);
       ctx.fill();
-      ctx.lineWidth = 1.5; // surface gap between neighbouring arcs
-      ctx.strokeStyle = surface;
+      ctx.lineWidth = s.gapW; // gap between neighbouring arcs (theme-controlled)
+      ctx.strokeStyle = s.gap;
       ctx.stroke();
       if (hovered || sh.key === s.selectedKey) {
         ctx.lineWidth = 2.5;

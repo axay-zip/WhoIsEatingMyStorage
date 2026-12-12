@@ -26,7 +26,7 @@
 
   interface Props {
     dark: boolean;
-    palette: { surface: string; track: string; ink: string; muted: string };
+    palette: { surface: string; track: string; ink: string; muted: string; gap: string; gapW: number };
   }
   let { dark, palette }: Props = $props();
 
@@ -309,7 +309,7 @@
     left: 50%;
     transform: translateX(-50%);
     background: var(--panel);
-    border: 1px solid var(--border);
+    border: var(--border-w) solid var(--border);
     padding: 8px 14px;
     border-radius: var(--radius-sm);
     z-index: 50;

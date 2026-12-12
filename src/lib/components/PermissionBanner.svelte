@@ -59,7 +59,7 @@
   }
   button {
     font: inherit;
-    border: 1px solid var(--border);
+    border: var(--border-w) solid var(--border);
     background: var(--panel);
     color: var(--text);
     border-radius: 6px;

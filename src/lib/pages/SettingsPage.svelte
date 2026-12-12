@@ -127,11 +127,16 @@
     color: inherit;
     font: inherit;
     cursor: pointer;
+    transition: transform 0.2s var(--ease);
+  }
+  .theme:active {
+    transform: var(--press);
   }
   .theme.active,
   .choice.active {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px var(--accent-soft);
+    /* Outline works in every theme, including Clay, which has no borders. */
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
   }
   .preview {
     position: relative;
