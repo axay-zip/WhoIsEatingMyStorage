@@ -29,6 +29,12 @@ in [licenses/](licenses/) are copied verbatim from the installed packages.
 | plist | 1.10.5 | Parse `diskutil` plist (used on macOS) | MIT | https://github.com/ebarnard/rust-plist | Yes (dependency) | licenses/plist--LICENCE.txt |
 | trash | 5.4.0 | Move to Recycle Bin / Trash | MIT | https://github.com/ArturKovacs/trash | Yes (dependency) | licenses/trash--LICENSE.txt |
 | libc | 0.2.191 | Unix system calls | MIT OR Apache-2.0 | https://github.com/rust-lang/libc | Yes, Unix (dependency) | licenses/libc--* |
+| tauri-plugin-single-instance | 2.5.5 | Focus the running app instead of starting a second copy | Apache-2.0 OR MIT | https://github.com/tauri-apps/plugins-workspace | Yes (dependency) | licenses/tauri-plugin-single-instance--* |
+| tauri-plugin-clipboard-manager | 2.5.0 | Copy chart image to the clipboard | Apache-2.0 OR MIT | https://github.com/tauri-apps/plugins-workspace | Yes (dependency) | licenses/tauri-plugin-clipboard-manager--* |
+| arboard | 3.7.0 | Clipboard backend of the clipboard plugin (transitive) | MIT OR Apache-2.0 | https://github.com/1Password/arboard | Yes (dependency) | licenses/arboard--* |
+| flate2 | 1.1.11 | Gzip-compressing saved scans | MIT OR Apache-2.0 | https://github.com/rust-lang/flate2-rs | Yes (dependency) | licenses/flate2--* |
+| miniz_oxide | 0.8.9 | Deflate backend of flate2 (transitive) | MIT OR Zlib OR Apache-2.0 | https://github.com/Frommi/miniz_oxide | Yes (dependency) | licenses/miniz_oxide--* |
+| base64 | 0.22.1 | Passing chart images from the UI to Rust | MIT OR Apache-2.0 | https://github.com/marshallpierce/rust-base64 | Yes (dependency) | licenses/base64--* |
 | tempfile | 3.27.0 | Temporary folders in tests | MIT OR Apache-2.0 | https://github.com/Stebalien/tempfile | No (tests only) | — |
 
 **Transitive Rust crates.** About 500 more crates come in through the crates above,
@@ -44,6 +50,7 @@ notice file with a tool such as `cargo-about` (**VERIFY** before relying on it).
 | @tauri-apps/api | 2.13.0 | JS side of Tauri IPC | Apache-2.0 OR MIT | https://github.com/tauri-apps/tauri | Yes (dependency) |
 | @tauri-apps/plugin-dialog | 2.9.0 | Folder picker (JS) | MIT OR Apache-2.0 | https://github.com/tauri-apps/plugins-workspace | Yes (dependency) |
 | @tauri-apps/plugin-opener | 2.7.3 | Reveal in file manager (JS) | MIT OR Apache-2.0 | https://github.com/tauri-apps/plugins-workspace | Yes (dependency) |
+| @tauri-apps/plugin-clipboard-manager | 2.5.0 | Copy chart image (JS) | MIT OR Apache-2.0 | https://github.com/tauri-apps/plugins-workspace | Yes (dependency) |
 | d3-hierarchy | 3.1.3 | Partition and treemap layouts | ISC | https://github.com/d3/d3-hierarchy | Yes (dependency) |
 | svelte | 5.60.2 | UI framework (runtime compiled into the bundle) | MIT | https://github.com/sveltejs/svelte | Yes (dependency) |
 | vite | 8.4.2 | Dev server and bundler | MIT | https://github.com/vitejs/vite | No (build only) |
