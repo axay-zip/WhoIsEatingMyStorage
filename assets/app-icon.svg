@@ -1,0 +1,12 @@
+<!-- Original app icon for whoiseatingmystorage (MIT, same as the project). A sunburst with a bite taken out. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" rx="220" fill="#141821"/>
+  <g transform="translate(512 512)" fill="none" stroke-linecap="butt">
+    <circle r="120" fill="#f2b13c"/>
+    <path d="M 0 -210 A 210 210 0 1 1 -181.9 105" stroke="#3fb6a8" stroke-width="110"/>
+    <path d="M -181.9 105 A 210 210 0 0 1 0 -210" stroke="#e8655a" stroke-width="110"/>
+    <path d="M 0 -335 A 335 335 0 0 1 335 0" stroke="#7a8cf0" stroke-width="90"/>
+    <path d="M 335 0 A 335 335 0 0 1 -168 290" stroke="#3fb6a8" stroke-width="90" opacity="0.7"/>
+  </g>
+  <circle cx="790" cy="250" r="150" fill="#141821"/>
+</svg>

@@ -1,0 +1,84 @@
+/* Global theme tokens (light default, dark via prefers-color-scheme). */
+:root {
+  color-scheme: light dark;
+  --bg: #f4f5f7;
+  --panel: #ffffff;
+  --border: #e1e3e8;
+  --track: #eceef2;
+  --track-strong: #c9ccd3;
+  --text: #191919;
+  --text-2: #555a63;
+  --text-3: #8a8f98;
+  --accent: #257de0;
+  --accent-soft: rgba(37, 125, 224, 0.14);
+  --ghost: #6a4ce2;
+  --danger: #d93a3b;
+  --warn: #b26b00;
+  --good: #008a17;
+  --banner: #fff6e0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1115;
+    --panel: #16181d;
+    --border: #2a2e37;
+    --track: #22262e;
+    --track-strong: #3a3f4a;
+    --text: #efefef;
+    --text-2: #a9adb5;
+    --text-3: #6f7480;
+    --accent: #338ced;
+    --accent-soft: rgba(51, 140, 237, 0.2);
+    --ghost: #9887ef;
+    --danger: #eb6263;
+    --warn: #e0a640;
+    --good: #0aac23;
+    --banner: #2a2414;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+}
+
+.muted {
+  color: var(--text-2);
+}
+.small {
+  font-size: 12px;
+}
+.mono {
+  font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+}
+.error {
+  color: var(--danger);
+}
+
+.btn {
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.btn:hover {
+  border-color: var(--accent);
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
