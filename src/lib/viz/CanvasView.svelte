@@ -102,6 +102,11 @@
     };
   });
 
+  /** The drawing canvas, for image export. */
+  export function getCanvas(): HTMLCanvasElement {
+    return canvas;
+  }
+
   function point(e: MouseEvent) {
     const r = canvas.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };

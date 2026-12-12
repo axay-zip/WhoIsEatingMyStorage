@@ -6,7 +6,7 @@ export type NodeKind = "dir" | "file" | "symlink" | "other";
 export type SizeMode = "allocated" | "logical";
 export type ViewMode = "sunburst" | "treemap" | "icicle";
 export type IcicleOrientation = "icicle" | "flame";
-export type ColorMode = "type" | "age" | "depth";
+export type ColorMode = "type" | "age" | "depth" | "growth";
 
 /** NodeFlags bits (crates/scanner/src/tree.rs). */
 export const FLAG = {
@@ -33,6 +33,8 @@ export interface VizNode {
   dominantExt: string | null;
   hasChildren: boolean;
   foldedCount: number;
+  /** On-disk growth since the compared scan (folders only), or null. */
+  delta: number | null;
   children: VizNode[];
 }
 
@@ -113,4 +115,55 @@ export interface PermissionStatus {
   elevated: boolean;
   fullDiskAccess: boolean | null;
   os: "windows" | "macos" | "linux" | string;
+}
+
+// ---- Phase 2: history, growth, forecast, settings ----
+
+export interface SnapshotMeta {
+  id: string;
+  root: string;
+  takenAt: number;
+  scanned: number;
+  files: number;
+  volumeUsed: number | null;
+  volumeTotal: number | null;
+}
+
+export interface Grower {
+  id: number;
+  path: string;
+  delta: number;
+  now: number;
+}
+
+export interface Sample {
+  t: number;
+  used: number;
+  total: number;
+}
+
+export interface Forecast {
+  bytesPerDay: number;
+  daysToFull: number | null;
+  samples: number;
+  spanDays: number;
+}
+
+export interface UsageTrend {
+  mount: string;
+  total: number;
+  samples: Sample[];
+  forecast: Forecast | null;
+}
+
+export type CloseBehavior = "quit" | "tray";
+
+export interface Settings {
+  closeBehavior: CloseBehavior;
+}
+
+export interface AppInfo {
+  name: string;
+  version: string;
+  dataDir: string;
 }

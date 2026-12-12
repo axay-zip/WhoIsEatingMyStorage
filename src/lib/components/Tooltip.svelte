@@ -34,6 +34,9 @@
     {#if node.kind !== "file"}
       <span class="muted">Files</span><span>{formatCount(node.files)}</span>
     {/if}
+    {#if node.delta != null}
+      <span class="muted">Change</span><span>{node.delta >= 0 ? "+" : "−"}{formatBytes(Math.abs(node.delta))}</span>
+    {/if}
     {#if node.modified != null}
       <span class="muted">Modified</span><span>{relativeTime(node.modified)}</span>
     {/if}

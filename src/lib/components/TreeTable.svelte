@@ -38,7 +38,7 @@
     <span role="columnheader">Name</span>
     <span role="columnheader" class="r">Size</span>
     <span role="columnheader" class="r">Files</span>
-    <span role="columnheader" class="r">Modified</span>
+    <span role="columnheader" class="r">{app.compare ? "Change" : "Modified"}</span>
   </div>
   <div class="body">
     {#each rows as n (keyOf(n, rootKey))}
@@ -74,7 +74,13 @@
           <span class="val">{formatBytes(n.size)}</span>
         </span>
         <span class="r muted" role="cell">{n.kind === "file" ? "" : formatCount(n.files)}</span>
-        <span class="r muted" role="cell">{relativeTime(n.modified)}</span>
+        {#if app.compare}
+          <span class="r" role="cell" class:up={(n.delta ?? 0) > 0} class:down={(n.delta ?? 0) < 0}>
+            {n.delta == null ? "—" : `${n.delta >= 0 ? "+" : "−"}${formatBytes(Math.abs(n.delta))}`}
+          </span>
+        {:else}
+          <span class="r muted" role="cell">{relativeTime(n.modified)}</span>
+        {/if}
       </div>
     {/each}
   </div>
@@ -156,6 +162,12 @@
   }
   .val {
     position: relative;
+  }
+  .up {
+    color: var(--danger);
+  }
+  .down {
+    color: var(--accent);
   }
   .badge {
     font-size: 10px;

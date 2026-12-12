@@ -2,7 +2,12 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
+  AppInfo,
   GhostReport,
+  Grower,
+  Settings,
+  SnapshotMeta,
+  UsageTrend,
   PermissionStatus,
   ScanDone,
   ScanFailed,
@@ -42,3 +47,15 @@ export const onScanDone = (cb: (p: ScanDone) => void): Promise<UnlistenFn> =>
   listen<ScanDone>("scan-done", (e) => cb(e.payload));
 export const onScanFailed = (cb: (p: ScanFailed) => void): Promise<UnlistenFn> =>
   listen<ScanFailed>("scan-failed", (e) => cb(e.payload));
+
+// ---- Phase 2 ----
+export const appInfo = () => invoke<AppInfo>("app_info");
+export const getSettings = () => invoke<Settings>("get_settings");
+export const setSettings = (settings: Settings) => invoke<void>("set_settings", { settings });
+export const listHistory = (root: string) => invoke<SnapshotMeta[]>("list_history", { root });
+export const deleteSnapshot = (id: string) => invoke<void>("delete_snapshot", { id });
+export const setCompare = (scanId: number, snapshotId: string | null) => invoke<void>("set_compare", { scanId, snapshotId });
+export const getTopChanges = (scanId: number, grew: boolean, limit: number) =>
+  invoke<Grower[]>("get_top_changes", { scanId, grew, limit });
+export const getUsageTrend = (root: string) => invoke<UsageTrend | null>("get_usage_trend", { root });
+export const savePng = (path: string, dataBase64: string) => invoke<void>("save_png", { path, dataBase64 });
