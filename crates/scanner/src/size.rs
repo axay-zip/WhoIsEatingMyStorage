@@ -48,6 +48,7 @@ pub fn is_cloud_placeholder(meta: &Metadata) -> bool {
 }
 
 /// Rounds `n` up to a multiple of `unit` (unit 0 or 1 = no rounding).
+#[cfg_attr(not(windows), allow(dead_code))]
 pub fn round_up(n: u64, unit: u64) -> u64 {
     if unit <= 1 { n } else { n.div_ceil(unit) * unit }
 }
