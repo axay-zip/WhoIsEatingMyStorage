@@ -1,0 +1,32 @@
+[package]
+name = "wie-app"
+description = "whoiseatingmystorage desktop app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+# The `_lib` suffix avoids a lib/bin name clash on Windows (cargo issue 8519).
+name = "wie_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = "2.6.3"
+
+[dependencies]
+wie-scanner = { path = "../crates/scanner" }
+wie-volumes = { path = "../crates/volumes" }
+wie-ghost = { path = "../crates/ghost" }
+tauri = "2.11.6"
+tauri-plugin-opener = "2.5.5"
+tauri-plugin-dialog = "2.7.3"
+trash = "5.2.9"
+serde_json = "1.0.157"
+serde = { version = "1.0.230", features = ["derive"] }
+
+[target."cfg(unix)".dependencies]
+libc = "0.2.191"
+
+[target."cfg(windows)".dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
