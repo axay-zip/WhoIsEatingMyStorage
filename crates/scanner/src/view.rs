@@ -1,4 +1,4 @@
-//! Pruned views of the tree for the UI.
+//! Prun            ext: if n.kind == NodeKind::File { file_ext(&n.name) } else { None },d views of the tree for the UI.
 //!
 //! The UI never receives the whole tree. It asks for a view of one node,
 //! a few levels deep, where siblings smaller than `min_fraction` of the view
@@ -44,11 +44,20 @@ pub struct VizNode {
     pub flags: u8,
     /// Lower-case file extension (files only).
     pub ext: Option<String>,
+    /// Folders: extension of the file reached by following the largest child
+    /// down the full tree. Lets the UI colour folders by "what they mostly are"
+    /// even when their contents are not in this view.
+    pub dominant_ext: Option<String>,
     /// True when the node has children, even if they are not in this view.
     pub has_children: bool,
     /// For folded nodes: how many siblings were folded.
     pub folded_count: u32,
     pub children: Vec<VizNode>,
+}
+
+/// Lower-case extension of a file name.
+fn file_ext(name: &str) -> Option<String> {
+    Path::new(name).extension().map(|e| e.to_string_lossy().to_lowercase())
 }
 
 fn size_of(n: &Node, mode: SizeMode) -> u64 {
@@ -126,6 +135,19 @@ impl Tree {
         self.build_viz(root, mode, &mut expanded)
     }
 
+    /// Follows the largest child down to a file and returns its extension.
+    fn dominant_ext(&self, id: NodeId) -> Option<String> {
+        let mut cur = id;
+        for _ in 0..256 {
+            let n = self.node(cur);
+            if n.kind == NodeKind::File {
+                return file_ext(&n.name);
+            }
+            cur = *n.children.first()?;
+        }
+        None
+    }
+
     fn build_viz(&self, id: NodeId, mode: SizeMode, expanded: &mut HashMap<NodeId, Expansion>) -> VizNode {
         let n = self.node(id);
         let mut out = VizNode {
@@ -143,6 +165,7 @@ impl Tree {
             } else {
                 None
             },
+            dominant_ext: if n.kind == NodeKind::Dir { self.dominant_ext(id) } else { None },
             has_children: !n.children.is_empty(),
             folded_count: 0,
             children: Vec::new(),
@@ -163,6 +186,7 @@ impl Tree {
                     modified: None,
                     flags: 0,
                     ext: None,
+                    dominant_ext: None,
                     has_children: false,
                     folded_count: exp.folded_count,
                     children: Vec::new(),
@@ -236,6 +260,19 @@ mod tests {
         assert!(count(&v) <= MAX_VIEW_NODES, "count {}", count(&v));
         let wide = &v.children[0];
         assert_eq!(wide.children.iter().map(|c| c.size).sum::<u64>(), 200_000);
+    }
+
+    #[test]
+    fn dirs_carry_dominant_ext_beyond_depth() {
+        let mut t = Tree::new(PathBuf::from("r"));
+        let a = t.add(0, dir("a"));
+        let b = t.add(a, dir("b"));
+        t.add(b, file("movie.MKV", 900, 900));
+        t.add(b, file("note.txt", 10, 10));
+        t.finalize();
+        let v = t.view(0, 1, 0.0, SizeMode::Allocated);
+        assert_eq!(v.dominant_ext.as_deref(), Some("mkv"));
+        assert_eq!(v.children[0].dominant_ext.as_deref(), Some("mkv"));
     }
 
     #[test]
