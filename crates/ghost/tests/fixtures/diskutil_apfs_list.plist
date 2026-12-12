@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written placeholder fixture shaped like `diskutil apfs list -plist`. Values are made up. -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Containers</key>
+  <array>
+    <dict>
+      <key>APFSVolumes</key>
+      <array>
+        <dict><key>Name</key><string>Example HD</string><key>CapacityInUse</key><integer>11000000000</integer><key>MountPoint</key><string>/</string></dict>
+        <dict><key>Name</key><string>Example HD - Data</string><key>CapacityInUse</key><integer>250000000000</integer><key>MountPoint</key><string>/System/Volumes/Data</string></dict>
+        <dict><key>Name</key><string>Preboot</string><key>CapacityInUse</key><integer>7000000000</integer></dict>
+        <dict><key>Name</key><string>VM</string><key>CapacityInUse</key><integer>2000000000</integer></dict>
+      </array>
+    </dict>
+    <dict>
+      <key>APFSVolumes</key>
+      <array>
+        <dict><key>Name</key><string>Other Disk</string><key>CapacityInUse</key><integer>1</integer><key>MountPoint</key><string>/Volumes/Other</string></dict>
+      </array>
+    </dict>
+  </array>
+</dict>
+</plist>

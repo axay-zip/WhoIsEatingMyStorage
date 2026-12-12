@@ -1,0 +1,4 @@
+Snapshots for disk /:
+com.apple.TimeMachine.2026-01-01-010101.local
+com.apple.TimeMachine.2026-01-01-020202.local
+com.apple.os.update-EXAMPLE0000
