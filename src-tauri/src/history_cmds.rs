@@ -49,6 +49,15 @@ pub fn list_history(services: State<'_, Arc<Services>>, root: String) -> Vec<Sna
     services.history.list(&root)
 }
 
+/// The newest saved scan of each folder, newest first (for the Drives page).
+#[tauri::command]
+pub fn recent_scans(services: State<'_, Arc<Services>>) -> Vec<SnapshotMeta> {
+    let mut latest: Vec<SnapshotMeta> = services.history.roots().iter().filter_map(|r| services.history.list(r).into_iter().next()).collect();
+    latest.sort_by_key(|m| std::cmp::Reverse(m.taken_at));
+    latest.truncate(8);
+    latest
+}
+
 #[tauri::command]
 pub fn delete_snapshot(services: State<'_, Arc<Services>>, id: String) -> Result<(), String> {
     services.history.delete(&id).map_err(|e| e.to_string())

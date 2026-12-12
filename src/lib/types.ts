@@ -167,3 +167,43 @@ export interface AppInfo {
   version: string;
   dataDir: string;
 }
+
+// ---- Phase 3: Smart Reclaim ----
+
+export type Safety = "regenerable" | "probablySafe" | "reviewFirst";
+
+export type Cleanup =
+  | { kind: "trashFolder" }
+  | { kind: "trashContents" }
+  | { kind: "trashFiles" }
+  | { kind: "command"; text: string }
+  | { kind: "manual"; text: string };
+
+export interface ReclaimItem {
+  nodeId: number;
+  path: string;
+  size: number;
+  modified: number | null;
+  files: number;
+}
+
+export interface ReclaimGroup {
+  ruleId: string;
+  title: string;
+  explanation: string;
+  safety: Safety;
+  cleanup: Cleanup;
+  total: number;
+  items: ReclaimItem[];
+}
+
+export interface ReclaimReport {
+  groups: ReclaimGroup[];
+  totals: { regenerable: number; probablySafe: number; reviewFirst: number };
+}
+
+export interface ReclaimResult {
+  freed: number;
+  moved: number;
+  failed: [string, string][];
+}

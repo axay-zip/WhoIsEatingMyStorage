@@ -1,7 +1,9 @@
 // App state (Svelte 5 runes) and the actions that change it.
 import * as api from "./api";
+import type { ThemeId } from "./theme";
 import type {
   ColorMode,
+  ReclaimReport,
   Grower,
   SnapshotMeta,
   UsageTrend,
@@ -18,17 +20,21 @@ import type {
 export const VIEW_DEPTH = 6;
 export const MIN_FRACTION = 0.002;
 
+export type Page = "drives" | "explore" | "ghost" | "history" | "reclaim" | "settings";
+
 export interface Prefs {
+  theme: ThemeId;
   viewMode: ViewMode;
   icicleOrientation: IcicleOrientation;
   colorMode: ColorMode;
   sizeMode: SizeMode;
 }
 
-const DEFAULT_PREFS: Prefs = { viewMode: "sunburst", icicleOrientation: "icicle", colorMode: "type", sizeMode: "allocated" };
+const DEFAULT_PREFS: Prefs = { theme: "system", viewMode: "sunburst", icicleOrientation: "icicle", colorMode: "type", sizeMode: "allocated" };
 
 /** Allowed values per pref, used to reject garbage from localStorage. */
 const ALLOWED: { [K in keyof Prefs]: readonly Prefs[K][] } = {
+  theme: ["system", "light", "dark", "funky", "seaglass"],
   viewMode: ["sunburst", "treemap", "icicle"],
   icicleOrientation: ["icicle", "flame"],
   colorMode: ["type", "age", "depth", "growth"],
@@ -36,6 +42,7 @@ const ALLOWED: { [K in keyof Prefs]: readonly Prefs[K][] } = {
 };
 
 export const app = $state({
+  page: "drives" as Page,
   phase: "pick" as "pick" | "scanning" | "ready",
   scanId: null as number | null,
   progress: null as ScanProgress | null,
@@ -54,6 +61,8 @@ export const app = $state({
   growers: [] as Grower[],
   shrinkers: [] as Grower[],
   trend: null as UsageTrend | null,
+  // Phase 3
+  reclaim: null as ReclaimReport | null,
 });
 
 function storage(): Storage | null {
@@ -109,6 +118,7 @@ export async function beginScan(root: string): Promise<void> {
   app.crumbs = [];
   app.selectedId = null;
   app.phase = "scanning";
+  app.page = "drives";
   try {
     app.scanId = await api.startScan(root);
   } catch (e) {
@@ -127,8 +137,10 @@ export async function finishScan(scanId: number): Promise<void> {
   app.growers = [];
   app.shrinkers = [];
   if (app.prefs.colorMode === "growth") app.prefs.colorMode = "type";
+  app.reclaim = null;
   await zoomTo(null);
   app.phase = "ready";
+  app.page = "explore";
   void loadHistory();
 }
 
@@ -173,4 +185,14 @@ export async function compareWith(snap: SnapshotMeta | null): Promise<void> {
     if (app.prefs.colorMode === "growth") setPref("colorMode", "type");
   }
   await zoomTo(app.zoomId);
+}
+
+// ---- Phase 3: Smart Reclaim ----
+
+/** Loads (or reloads) what can be freed in the current scan. */
+export async function loadReclaim(): Promise<void> {
+  if (app.scanId == null) return;
+  const scanId = app.scanId;
+  const report = await api.getReclaim(scanId);
+  if (app.scanId === scanId) app.reclaim = report;
 }

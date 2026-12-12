@@ -1,6 +1,6 @@
 # Cargo workspace: three pure-Rust library crates plus the Tauri app crate.
 [workspace]
-members = ["crates/scanner", "crates/volumes", "crates/ghost", "src-tauri", "crates/history"]
+members = ["crates/scanner", "crates/volumes", "crates/ghost", "src-tauri", "crates/history", "crates/reclaim"]
 resolver = "3"
 
 [workspace.package]

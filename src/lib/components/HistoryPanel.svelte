@@ -16,8 +16,8 @@
   // The newest entry is the scan on screen; older ones can be compared.
   const older = $derived(app.history.slice(1));
   const trend = $derived(app.trend);
-  const W = 360;
-  const H = 64;
+  const W = 760;
+  const H = 140;
   const pts = $derived(trend ? sparklinePoints(trend.samples, trend.total, W, H) : []);
 
   const date = (t: number) =>
@@ -158,7 +158,8 @@
   }
   .spark {
     width: 100%;
-    height: 64px;
+    height: auto;
+    aspect-ratio: 760 / 140;
     display: block;
   }
   .full {

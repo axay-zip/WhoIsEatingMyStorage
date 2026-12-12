@@ -4,6 +4,7 @@
 mod commands;
 mod history_cmds;
 mod permissions;
+mod reclaim_cmds;
 mod services;
 mod settings;
 mod state;
@@ -71,6 +72,9 @@ pub fn run() {
             history_cmds::get_top_changes,
             history_cmds::get_usage_trend,
             history_cmds::save_png,
+            history_cmds::recent_scans,
+            reclaim_cmds::get_reclaim,
+            reclaim_cmds::reclaim,
         ])
         .run(tauri::generate_context!())
         .expect("error while running the app");

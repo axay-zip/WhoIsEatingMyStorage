@@ -15,6 +15,8 @@
     orientation: IcicleOrientation;
     colorMode: ColorMode;
     dark: boolean;
+    /** Theme colours for the canvas (see DrawStyle). */
+    palette: { surface: string; track: string; ink: string; muted: string };
     hoveredKey: string | null;
     selectedKey: string | null;
     onhover: (shape: Shape | null, x: number, y: number) => void;
@@ -24,7 +26,7 @@
     oncontext: (shape: Shape, x: number, y: number) => void;
   }
 
-  let { renderer, root, orientation, colorMode, dark, hoveredKey, selectedKey, onhover, onzoomin, onzoomout, onselect, oncontext }: Props =
+  let { renderer, root, orientation, colorMode, dark, palette, hoveredKey, selectedKey, onhover, onzoomin, onzoomout, onselect, oncontext }: Props =
     $props();
 
   let wrap: HTMLDivElement;
@@ -61,7 +63,7 @@
     const ctx = canvas.getContext("2d")!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    renderer.draw(ctx, shown, opts(), { colorMode, hoveredKey, selectedKey, dark, nowSecs: Date.now() / 1000 });
+    renderer.draw(ctx, shown, opts(), { colorMode, hoveredKey, selectedKey, dark, nowSecs: Date.now() / 1000, ...palette });
   }
 
   // Re-layout when the data, size or orientation changes; animate zooms.
@@ -79,7 +81,7 @@
 
   // Redraw (no re-layout) on hover / colour / theme changes.
   $effect(() => {
-    void [hoveredKey, selectedKey, colorMode, dark];
+    void [hoveredKey, selectedKey, colorMode, dark, palette];
     requestDraw();
   });
 

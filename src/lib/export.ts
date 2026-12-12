@@ -19,6 +19,10 @@ export interface ExportMeta {
   note?: string;
   legend: LegendItem[];
   dark: boolean;
+  /** Theme colours (defaults follow `dark`). */
+  background?: string;
+  ink?: string;
+  muted?: string;
 }
 
 const PAD = 28;
@@ -50,22 +54,22 @@ export async function composeImage(chart: HTMLCanvasElement, meta: ExportMeta): 
   const ctx = out.getContext("2d")!;
   ctx.scale(scale, scale);
 
-  const bg = meta.dark ? "#16181d" : "#ffffff";
-  const text = meta.dark ? "#efefef" : "#191919";
-  const muted = meta.dark ? "#a9adb5" : "#555a63";
+  const bg = meta.background || (meta.dark ? "#16181d" : "#ffffff");
+  const text = meta.ink || (meta.dark ? "#efefef" : "#191919");
+  const muted = meta.muted || (meta.dark ? "#a9adb5" : "#555a63");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, L.width, L.height);
 
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = muted;
   ctx.font = "600 12px system-ui, sans-serif";
-  ctx.fillText("WHO IS EATING MY STORAGE?", PAD, PAD + 12);
+  ctx.fillText("Who is eating my storage?", PAD, PAD + 12);
   ctx.fillStyle = text;
   ctx.font = "600 20px system-ui, sans-serif";
   ctx.fillText(meta.path, PAD, PAD + 40, L.width - PAD * 2);
   ctx.fillStyle = muted;
   ctx.font = "13px system-ui, sans-serif";
-  ctx.fillText([meta.subtitle, meta.note].filter(Boolean).join("  ·  "), PAD, PAD + 62, L.width - PAD * 2);
+  ctx.fillText([meta.subtitle, meta.note].filter(Boolean).join(", "), PAD, PAD + 62, L.width - PAD * 2);
 
   ctx.drawImage(chart, L.chartX, L.chartY, cw, ch);
 

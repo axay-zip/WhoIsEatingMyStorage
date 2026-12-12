@@ -38,18 +38,18 @@ export const icicleRenderer: ViewRenderer = {
       const w = sh.x1 - sh.x0;
       const h = sh.y1 - sh.y0;
       ctx.globalAlpha = sh.alpha ?? 1;
-      ctx.fillStyle = sh.depth === 0 ? (s.dark ? "#2a2e37" : "#e6e8ec") : colorFor(sh.node, sh.depth, s.colorMode, s.nowSecs, s.dark);
+      ctx.fillStyle = sh.depth === 0 ? s.track : colorFor(sh.node, sh.depth, s.colorMode, s.nowSecs, s.dark);
       // 1px surface gap on the right and bottom of every cell.
       ctx.fillRect(sh.x0, sh.y0, Math.max(0, w - 1), Math.max(0, h - 1));
       if (sh.key === s.hoveredKey || sh.key === s.selectedKey) {
         ctx.lineWidth = 2;
-        ctx.strokeStyle = s.dark ? "#ffffff" : "#111111";
+        ctx.strokeStyle = s.ink;
         ctx.strokeRect(sh.x0 + 1, sh.y0 + 1, w - 3, h - 3);
       }
       if (w > 30 && h > 14 && (sh.alpha ?? 1) > 0.9) {
         ctx.globalAlpha = 1;
         ctx.font = sh.depth === 0 ? "600 12px system-ui, sans-serif" : "11px system-ui, sans-serif";
-        ctx.fillStyle = sh.depth === 0 ? (s.dark ? "#efefef" : "#191919") : s.dark ? "#f4f4f4" : "#111111";
+        ctx.fillStyle = sh.depth === 0 ? s.ink : s.dark ? "#f4f4f4" : "#111111";
         const label = sh.depth === 0 ? `${sh.node.name}  ·  ${formatBytes(sh.node.size)}` : sh.node.name;
         ctx.fillText(fitText(ctx, label, w - 8), sh.x0 + 4, (sh.y0 + sh.y1) / 2);
       }
