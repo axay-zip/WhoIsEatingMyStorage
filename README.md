@@ -5,7 +5,7 @@ the space goes as a **zoomable sunburst**, a **squarified treemap** or an
 **icicle / flame chart**, and explains the space a normal scan can't see with
 **Ghost Space**.
 
-> Status: Phase 1 (desktop). Tested on Windows 11 and on Linux (Ubuntu 24.04
+> Status: version 0.2.0 — Phase 2 (desktop). Tested on Windows 11 and on Linux (Ubuntu 24.04
 > under WSL, library tests and Ghost Space report). macOS support is written
 > but not yet tested.
 
@@ -33,6 +33,18 @@ the space goes as a **zoomable sunburst**, a **squarified treemap** or an
   | All | Folders that could not be read, online-only cloud files, hardlinks |
 
   Whatever is left over is shown honestly as "Unexplained".
+- **History and growth** (Phase 2). Every scan is saved as a compact snapshot.
+  Pick an earlier scan in the **History** tab to compare: folders turn red (grew)
+  or blue (shrank), and a "Grew the most" list points at the deepest folder
+  responsible.
+- **Disk-full forecast.** Drive usage is sampled after each scan and about once an
+  hour while the app runs (no scanning). With at least 12 hours of samples the app
+  estimates when the drive fills up.
+- **Share the chart.** *Save image…* or *Copy image* exports the current chart as a
+  PNG with the folder path, size, date and legend. The image includes the folder
+  path, so check it before sharing.
+- **Run in the background.** Settings › *When I close the window*: quit, or keep
+  running in the system tray / menu bar.
 - **Safe actions.** *Show in Explorer/Finder/Files* and *Move to Trash*. Moving
   to the Trash always asks first and never deletes permanently.
 - **Safe scanning.** The scanner reads only file metadata: never file contents.
@@ -95,9 +107,40 @@ cargo run -p wie-scanner --example scan --release -- /path/to/folder
 cargo run -p wie-ghost --example report --release -- /
 ```
 
+## Versions and updates
+
+The version lives in one place, `package.json`. `tauri.conf.json` reads it from there,
+and the Cargo workspace is kept in step by a script:
+
+```bash
+npm run version:set -- 0.3.0     # refuses versions that are not higher than the current one
+npm run tauri build
+```
+
+Installing a newer build replaces the old one instead of adding a second copy:
+
+- **Windows NSIS** (`*-setup.exe`): installs per user into `%LOCALAPPDATA%\whoiseatingmystorage`.
+  A newer installer upgrades in place. If the app is running, the installer asks to close it first.
+  Verified: install 0.1.0, then 0.2.0 → one entry, version 0.2.0.
+- **Windows MSI**: a fixed `upgradeCode` in `tauri.conf.json` makes a newer MSI replace the older one.
+  Pick **one** installer type for your users: NSIS and MSI installs do not replace each other.
+- **macOS DMG**: drag the new app over the old one in Applications.
+- **Linux deb**: `sudo apt install ./whoiseatingmystorage_x.y.z_amd64.deb` upgrades the installed package.
+  AppImage: replace the file.
+
+Upgrades depend on three things that must **never change** after your first release:
+the bundle identifier (`dev.wie.app`), the product name, and the MSI `upgradeCode`.
+Versions must be plain numbers (`major.minor.patch`) because MSI does not accept tags like `-beta`.
+Only one copy of the app runs at a time. Starting it again brings the running window forward,
+including when it is hidden in the tray.
+
+History, usage samples and settings are kept in the app's data and config folders
+(shown in Settings) and survive upgrades.
+
 ## Configuration
 
-The app needs **no environment variables** and no config file. View preferences
+The app needs **no environment variables**. Settings (close-button behaviour) are saved in
+`settings.json` in the app's config folder, and scan history in `history/` in its data folder. View preferences
 (chart type, orientation, colour mode, size mode) are saved in the app's local
 storage under the keys `wie.viewMode`, `wie.icicleOrientation`, `wie.colorMode` and `wie.sizeMode`.
 
@@ -146,6 +189,8 @@ Known Phase 1 limits:
 crates/scanner   parallel metadata-only walker, arena tree, pruned views
 crates/volumes   drive list and OS-reported used/free space
 crates/ghost     Ghost Space reconciliation and per-OS detectors
+crates/history   scan snapshots, growth diff, usage samples, forecast
+scripts          version:set script
 src-tauri        Tauri app: commands, scan lifecycle, permissions
 src              Svelte UI: views (src/lib/viz), components, state
 docs/superpowers design doc and implementation plan
@@ -154,7 +199,7 @@ licenses         license texts of bundled third-party libraries
 
 ## Roadmap
 
-Phase 2: scan history and growth diff, "disk full in N days" forecast · Phase 3:
+~~Phase 2: scan history and growth diff, "disk full in N days" forecast~~ (done in 0.2.0) · Phase 3:
 smart reclaim suggestions · Phase 4: which app wrote the data (process
 attribution) · Phase 5: faster scanners (NTFS MFT, macOS bulk attributes) ·
 Phase 6: Android app and iOS viewer. See the [design doc](docs/superpowers/specs/2026-12-12-whoiseatingmystorage-design.md).
@@ -175,6 +220,9 @@ This project is built on these open source projects. Thank you to their authors.
 - [wmi-rs](https://github.com/ohadravid/wmi-rs) — shadow copy storage via WMI
 - [rust-plist](https://github.com/ebarnard/rust-plist) — parsing `diskutil` output on macOS
 - [trash](https://github.com/ArturKovacs/trash) — moving items to the Recycle Bin / Trash
+- [flate2](https://github.com/rust-lang/flate2-rs) — compressing saved scans
+- [arboard](https://github.com/1Password/arboard) (via the Tauri clipboard plugin) — copying chart images
+- Tauri [single-instance and clipboard-manager plugins](https://github.com/tauri-apps/plugins-workspace)
 - [libc](https://github.com/rust-lang/libc) — Unix system calls
 - [Vitest](https://vitest.dev), [TypeScript](https://www.typescriptlang.org), [svelte-check](https://github.com/sveltejs/language-tools), [tempfile](https://github.com/Stebalien/tempfile) — testing and type checking
 

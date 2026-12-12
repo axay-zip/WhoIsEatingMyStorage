@@ -28,7 +28,10 @@ pub fn run() {
             let data_dir = app.path().app_data_dir()?;
             let config_dir = app.path().app_config_dir()?;
             let services = Arc::new(Services::new(&data_dir, &config_dir));
-            sync_tray(app.handle(), services.settings().close_behavior)?;
+            // A missing tray (some Linux desktops) must not stop the app from starting.
+            if let Err(e) = sync_tray(app.handle(), services.settings().close_behavior) {
+                eprintln!("tray: {e}");
+            }
             start_sampler(services.clone());
             app.manage(services);
             Ok(())
