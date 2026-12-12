@@ -4676,7 +4676,7 @@ checksum = "a28ac98ddc8b9274cb41bb4d9d4d5c425b6020c50c46f25559911905610b4a88"
 
 [[package]]
 name = "wie-app"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.22.1",
  "libc",
@@ -4698,7 +4698,7 @@ dependencies = [
 
 [[package]]
 name = "wie-ghost"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "plist",
@@ -4712,7 +4712,7 @@ dependencies = [
 
 [[package]]
 name = "wie-history"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "flate2",
  "serde",
@@ -4723,7 +4723,7 @@ dependencies = [
 
 [[package]]
 name = "wie-scanner"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bitflags",
  "libc",
@@ -4736,7 +4736,7 @@ dependencies = [
 
 [[package]]
 name = "wie-volumes"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "serde",
