@@ -77,7 +77,7 @@ pub enum Matcher {
     DirName { name: &'static str, siblings: &'static [&'static str], child: Option<&'static str> },
     /// A folder named one of `names` that has a folder called `ancestor` above it.
     DirUnder { names: &'static [&'static str], ancestor: &'static str },
-    /// A folder whose path ends with these names.
+    /// A folder whose path ends with these names (`"*"` matches any one name).
     PathSuffix(&'static [&'static str]),
     /// Files in a folder named `dir` with one of `exts`, unmodified for `days` days.
     OldFilesIn { dir: &'static str, exts: &'static [&'static str], days: u32 },
@@ -161,9 +161,9 @@ pub const RULES: &[Rule] = &[
     rule("mac_docker", "Docker Desktop data", "Images, containers and volumes of Docker Desktop. Prune removes unused ones.", MacOs, ReviewFirst, PathSuffix(&["Library", "Containers", "com.docker.docker"]), Command { text: "docker system prune" }),
 
     // ---- Linux ----
-    container("linux_cache", "App caches (~/.cache)", "Data apps saved to work faster. Apps recreate it; close apps first.", Linux, ProbablySafe, PathSuffix(&[".cache"]), TrashContents),
-    rule("linux_pip_cache", "pip cache", "Python packages pip downloaded before.", Linux, Regenerable, PathSuffix(&[".cache", "pip"]), Command { text: "pip cache purge" }),
-    rule("linux_go_cache", "Go build cache", "Compiled Go packages. Rebuilt when needed.", Linux, Regenerable, PathSuffix(&[".cache", "go-build"]), Command { text: "go clean -cache" }),
+    container("linux_cache", "App caches (~/.cache)", "Data apps saved to work faster. Apps recreate it; close apps first.", Linux, ProbablySafe, PathSuffix(&["home", "*", ".cache"]), TrashContents),
+    rule("linux_pip_cache", "pip cache", "Python packages pip downloaded before.", Linux, Regenerable, PathSuffix(&["home", "*", ".cache", "pip"]), Command { text: "pip cache purge" }),
+    rule("linux_go_cache", "Go build cache", "Compiled Go packages. Rebuilt when needed.", Linux, Regenerable, PathSuffix(&["home", "*", ".cache", "go-build"]), Command { text: "go clean -cache" }),
     rule("linux_apt", "APT package downloads", "Package files APT already installed.", Linux, Regenerable, PathSuffix(&["var", "cache", "apt", "archives"]), Command { text: "sudo apt-get clean" }),
     rule("linux_journal", "System journal logs", "Old system logs. Vacuuming keeps the most recent 200 MB.", Linux, ProbablySafe, PathSuffix(&["var", "log", "journal"]), Command { text: "sudo journalctl --vacuum-size=200M" }),
     rule("linux_flatpak", "Unused Flatpak runtimes", "Runtimes no installed Flatpak app uses any more.", Linux, ProbablySafe, PathSuffix(&["var", "lib", "flatpak"]), Command { text: "flatpak uninstall --unused" }),
