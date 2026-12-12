@@ -3,6 +3,16 @@
 All notable changes to this project. Versions follow `major.minor.patch`; each
 release must have a higher version than the last so installers upgrade in place.
 
+## [0.3.0] — Phase 3
+
+### Added
+- **Smart Reclaim** page: about 50 built-in rules for Windows, macOS and Linux (dependency and build folders, package-manager caches, browser caches, temporary files, crash dumps, old installers in Downloads, Docker and WSL disks, Windows Update leftovers …). Each finding has a safety label; trash-type findings can be ticked and moved to the Recycle Bin / Trash after a confirmation, others show the command or steps to run. Nothing is counted twice.
+- **Themes:** System, Light, Dark, Funky and Sea Glass. The window title bar and charts follow the theme.
+- **New layout:** a sidebar with Drives, Explore, Reclaim, History, Ghost Space and Settings pages, and a drive-fill gauge. The Drives page lists folders scanned before.
+
+### Changed
+- Settings moved from a dialog to its own page.
+
 ## [0.2.0] — Phase 2
 
 ### Added

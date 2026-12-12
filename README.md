@@ -5,7 +5,7 @@ the space goes as a **zoomable sunburst**, a **squarified treemap** or an
 **icicle / flame chart**, and explains the space a normal scan can't see with
 **Ghost Space**.
 
-> Status: version 0.2.0 — Phase 2 (desktop). Tested on Windows 11 and on Linux (Ubuntu 24.04
+> Status: version 0.3.0 — Phase 3 (desktop). Tested on Windows 11 and on Linux (Ubuntu 24.04
 > under WSL, library tests and Ghost Space report). macOS support is written
 > but not yet tested.
 
@@ -13,6 +13,14 @@ the space goes as a **zoomable sunburst**, a **squarified treemap** or an
 
 ## Features
 
+- **Sidebar layout.** Drives, Explore, Reclaim, History and Ghost Space each have their own page;
+  the sidebar shows how full the scanned drive is.
+- **Smart Reclaim** (Phase 3). Finds caches, build output (`node_modules`, `target`, Gradle `build`),
+  temporary files, crash dumps, browser caches and old installers in Downloads. Each finding is
+  labelled *Rebuilt automatically*, *Probably safe* or *Review first*. Tick items and move them to the
+  Recycle Bin / Trash, or copy the tool's own cleanup command (for example `npm cache clean --force`).
+  The app never runs those commands and never deletes permanently.
+- **Five themes.** System, Light, Dark, Funky and Sea Glass (Settings › Theme).
 - **Three views, one model.** Switch between sunburst, treemap and icicle/flame
   (keys `1` `2` `3`, `F` flips icicle ↔ flame). The zoom position, selection and
   colours stay the same when you switch.
@@ -105,6 +113,8 @@ Developer tools that skip the UI:
 cargo run -p wie-scanner --example scan --release -- /path/to/folder
 # Print the Ghost Space report of a whole drive as JSON
 cargo run -p wie-ghost --example report --release -- /
+# Print what Smart Reclaim finds in a folder
+cargo run -p wie-reclaim --example reclaim --release -- /path/to/folder
 ```
 
 ## Versions and updates
@@ -190,17 +200,17 @@ crates/scanner   parallel metadata-only walker, arena tree, pruned views
 crates/volumes   drive list and OS-reported used/free space
 crates/ghost     Ghost Space reconciliation and per-OS detectors
 crates/history   scan snapshots, growth diff, usage samples, forecast
+crates/reclaim   Smart Reclaim rules and matching
 scripts          version:set script
 src-tauri        Tauri app: commands, scan lifecycle, permissions
-src              Svelte UI: views (src/lib/viz), components, state
+src              Svelte UI: pages (src/lib/pages), charts (src/lib/viz), components, themes
 docs/superpowers design doc and implementation plan
 licenses         license texts of bundled third-party libraries
 ```
 
 ## Roadmap
 
-~~Phase 2: scan history and growth diff, "disk full in N days" forecast~~ (done in 0.2.0) · Phase 3:
-smart reclaim suggestions · Phase 4: which app wrote the data (process
+~~Phase 2: scan history and growth diff, "disk full in N days" forecast~~ (done in 0.2.0) · ~~Phase 3: smart reclaim suggestions~~ (done in 0.3.0) · Phase 4: which app wrote the data (process
 attribution) · Phase 5: faster scanners (NTFS MFT, macOS bulk attributes) ·
 Phase 6: Android app and iOS viewer. See the [design doc](docs/superpowers/specs/2026-12-12-whoiseatingmystorage-design.md).
 
