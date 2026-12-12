@@ -52,6 +52,9 @@ pub struct VizNode {
     pub has_children: bool,
     /// For folded nodes: how many siblings were folded.
     pub folded_count: u32,
+    /// Growth in on-disk bytes since a compared snapshot (folders only;
+    /// `None` when not comparing or unknown).
+    pub delta: Option<i64>,
     pub children: Vec<VizNode>,
 }
 
@@ -83,6 +86,18 @@ impl Tree {
     /// Expansion is breadth-first so that, when the node budget runs out, the
     /// upper levels are complete and only the deepest ones get folded.
     pub fn view(&self, root: NodeId, max_depth: u8, min_fraction: f64, mode: SizeMode) -> VizNode {
+        self.view_with(root, max_depth, min_fraction, mode, &|_| None)
+    }
+
+    /// Like [`Tree::view`], filling [`VizNode::delta`] from `delta`.
+    pub fn view_with(
+        &self,
+        root: NodeId,
+        max_depth: u8,
+        min_fraction: f64,
+        mode: SizeMode,
+        delta: &dyn Fn(NodeId) -> Option<i64>,
+    ) -> VizNode {
         let root_size = size_of(self.node(root), mode);
         let threshold = (min_fraction.max(0.0) * root_size as f64).ceil() as u64;
         let mut budget = MAX_VIEW_NODES.saturating_sub(1); // the root itself
@@ -132,7 +147,7 @@ impl Tree {
             }
             expanded.insert(id, exp);
         }
-        self.build_viz(root, mode, &mut expanded)
+        self.build_viz(root, mode, &mut expanded, delta)
     }
 
     /// Follows the largest child down to a file and returns its extension.
@@ -148,7 +163,13 @@ impl Tree {
         None
     }
 
-    fn build_viz(&self, id: NodeId, mode: SizeMode, expanded: &mut HashMap<NodeId, Expansion>) -> VizNode {
+    fn build_viz(
+        &self,
+        id: NodeId,
+        mode: SizeMode,
+        expanded: &mut HashMap<NodeId, Expansion>,
+        delta: &dyn Fn(NodeId) -> Option<i64>,
+    ) -> VizNode {
         let n = self.node(id);
         let mut out = VizNode {
             id: Some(id),
@@ -168,11 +189,12 @@ impl Tree {
             dominant_ext: if n.kind == NodeKind::Dir { self.dominant_ext(id) } else { None },
             has_children: !n.children.is_empty(),
             folded_count: 0,
+            delta: delta(id),
             children: Vec::new(),
         };
         if let Some(exp) = expanded.remove(&id) {
             for k in &exp.kept {
-                out.children.push(self.build_viz(*k, mode, expanded));
+                out.children.push(self.build_viz(*k, mode, expanded, delta));
             }
             if exp.folded_count > 0 {
                 out.children.push(VizNode {
@@ -189,6 +211,7 @@ impl Tree {
                     dominant_ext: None,
                     has_children: false,
                     folded_count: exp.folded_count,
+                    delta: None,
                     children: Vec::new(),
                 });
             }
@@ -273,6 +296,17 @@ mod tests {
         let v = t.view(0, 1, 0.0, SizeMode::Allocated);
         assert_eq!(v.dominant_ext.as_deref(), Some("mkv"));
         assert_eq!(v.children[0].dominant_ext.as_deref(), Some("mkv"));
+    }
+
+    #[test]
+    fn view_with_fills_delta() {
+        let mut t = Tree::new(PathBuf::from("r"));
+        let a = t.add(0, dir("a"));
+        t.add(a, file("x", 1, 1));
+        t.finalize();
+        let v = t.view_with(0, 2, 0.0, SizeMode::Allocated, &|id| (id == a).then_some(42));
+        assert_eq!(v.delta, None);
+        assert_eq!(v.children[0].delta, Some(42));
     }
 
     #[test]
