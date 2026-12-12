@@ -9,7 +9,8 @@ edition = "2024"
 license = "MIT"
 rust-version = "1.94"
 
-# Release profile tuned for a small, fast binary (from the Tauri app template).
+# Release profile tuned for a small, fast binary (from the create-tauri-app template,
+# MIT OR Apache-2.0, see THIRD-PARTY-NOTICES.md).
 [profile.release]
 codegen-units = 1
 lto = true

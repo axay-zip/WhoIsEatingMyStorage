@@ -1,4 +1,5 @@
-// Vite config for the Svelte UI, tuned for Tauri (fixed port, no screen clearing).
+// Vite config for the Svelte UI. Port, strictPort, HMR and watch settings follow the
+// create-tauri-app svelte-ts template (MIT OR Apache-2.0, see THIRD-PARTY-NOTICES.md).
 import { defineConfig } from "vitest/config";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 
