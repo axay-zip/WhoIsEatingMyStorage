@@ -86,8 +86,8 @@ pub fn apfs_siblings_item(siblings: &[(String, u64)]) -> Option<GhostItem> {
         bytes: Some(total as i64),
         confidence: Confidence::Measured,
         explanation: format!(
-            "APFS volumes in one container share free space. {}. VERIFY: whether these count toward this \
-             volume's reported 'used' depends on how macOS reports it.",
+            "APFS volumes in one container share free space. {}. Depending on how macOS reports usage, some of this may \
+             already be included in this volume's figure.",
             parts.join(", ")
         ),
         requires_admin: false,

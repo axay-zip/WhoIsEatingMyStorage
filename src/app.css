@@ -32,6 +32,24 @@
   --radius-sm: 8px;
   --font: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, Ubuntu, sans-serif;
   --font-display: system-ui, -apple-system, "Segoe UI Variable Display", "Segoe UI", Roboto, Ubuntu, sans-serif;
+  /* Shape tokens: themes change these to make elements look different, not only recoloured. */
+  --border-w: 1px;
+  --shadow: none;
+  --shadow-btn: none;
+  --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.18);
+  --press: scale(0.97);
+  --press-shadow: var(--shadow-btn);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --heading-case: none;
+  --heading-weight: 700;
+  --heading-tracking: -0.01em;
+  --pattern: none;
+  --nav-active-bg: var(--sidebar-active);
+  --nav-active-ink: var(--sidebar-ink);
+  --nav-active-shadow: inset 3px 0 0 var(--accent);
+  /* Chart gaps between slices/cells, read by the canvas code. */
+  --chart-gap: var(--panel);
+  --chart-gap-w: 1.5;
 }
 
 [data-theme="dark"] {
@@ -60,35 +78,146 @@
   --gauge-warn: #eb6263;
 }
 
-/* Funky: grape night, hot pink, sunshine yellow, bigger round corners. */
+/*
+  Funky 90s (Memphis): lilac confetti background, black outlines, hard offset
+  shadows that "press in", a poster display face, yellow sidebar, emoji icons.
+*/
 [data-theme="funky"] {
-  color-scheme: dark;
-  --bg: #1b0f2e;
-  --panel: #2a174a;
-  --sidebar: #140a24;
-  --sidebar-ink: #fff4e8;
-  --sidebar-muted: #c7b3e6;
-  --sidebar-active: #3a1f66;
-  --border: #44287a;
-  --track: #351d5e;
-  --track-strong: #553386;
-  --text: #fff4e8;
-  --text-2: #d4c2ef;
-  --text-3: #9a83c4;
-  --accent: #ff4fa3;
-  --accent-ink: #1b0f2e;
-  --accent-soft: rgba(255, 79, 163, 0.2);
-  --ghost: #ffd23f;
-  --danger: #ff6b6b;
-  --warn: #ffd23f;
-  --good: #4ee6a8;
-  --banner: #3b1d63;
-  --gauge-fill: #ffd23f;
-  --gauge-warn: #ff4fa3;
-  --radius: 20px;
-  --radius-sm: 12px;
+  color-scheme: light;
+  --bg: #ede4ff;
+  --panel: #ffffff;
+  --sidebar: #ffd60a;
+  --sidebar-ink: #111111;
+  --sidebar-muted: #4a3b00;
+  --sidebar-active: #ffffff;
+  --border: #111111;
+  --track: #f1eaff;
+  --track-strong: #c9b6f5;
+  --text: #111111;
+  --text-2: #3c3450;
+  --text-3: #7a6f93;
+  --accent: #ff3d8b;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(255, 61, 139, 0.16);
+  --ghost: #00b8a9;
+  --danger: #e8364f;
+  --warn: #b77a00;
+  --good: #00a676;
+  --banner: #fff2b3;
+  --gauge-fill: #00b8a9;
+  --gauge-warn: #ff3d8b;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --border-w: 2.5px;
+  --shadow: 5px 5px 0 #111111;
+  --shadow-btn: 3px 3px 0 #111111;
+  --shadow-pop: 6px 6px 0 #111111;
+  --press: translate(3px, 3px);
+  --press-shadow: 0 0 0 #111111;
+  --font: "Trebuchet MS", ui-rounded, system-ui, sans-serif;
+  --font-display: Impact, Haettenschweiler, "Arial Narrow Bold", "Franklin Gothic Heavy", sans-serif;
+  --heading-weight: 400;
+  --heading-tracking: 0.01em;
+  --nav-active-bg: #ffffff;
+  --nav-active-shadow: 3px 3px 0 #111111;
+  --chart-gap: #111111;
+  --chart-gap-w: 2;
+  /* Original confetti tile made for this app: squiggle, triangle, ring and dots. */
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cg opacity='0.32'%3E%3Cpath d='M20 50c8-12 16 12 24 0s16 12 24 0' fill='none' stroke='%23ff3d8b' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M196 30l16 28h-32z' fill='none' stroke='%2300b8a9' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='226' cy='206' r='11' fill='none' stroke='%23111' stroke-width='3'/%3E%3Ccircle cx='70' cy='214' r='9' fill='%23ffd60a'/%3E%3Cg fill='%23111'%3E%3Ccircle cx='140' cy='140' r='2.5'/%3E%3Ccircle cx='152' cy='140' r='2.5'/%3E%3Ccircle cx='140' cy='152' r='2.5'/%3E%3Ccircle cx='152' cy='152' r='2.5'/%3E%3C/g%3E%3Cpath d='M238 112l14 8' stroke='%23ff3d8b' stroke-width='4' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/*
+  Brutalist: white page, black ink, square corners, 3px black borders, no
+  shadows, monospace body with a heavy upper-case display face, inverted
+  selection and blue underlined links.
+*/
+[data-theme="brutalist"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --panel: #ffffff;
+  --sidebar: #ffffff;
+  --sidebar-ink: #000000;
+  --sidebar-muted: #444444;
+  --sidebar-active: #000000;
+  --border: #000000;
+  --track: #ececec;
+  --track-strong: #000000;
+  --text: #000000;
+  --text-2: #333333;
+  --text-3: #666666;
+  --accent: #0000ee;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(0, 0, 238, 0.12);
+  --ghost: #000000;
+  --danger: #e00000;
+  --warn: #a65300;
+  --good: #007a00;
+  --banner: #ffff00;
+  --gauge-fill: #000000;
+  --gauge-warn: #e00000;
+  --radius: 0px;
+  --radius-sm: 0px;
+  --border-w: 3px;
+  --shadow: none;
+  --shadow-btn: none;
+  --shadow-pop: none;
+  --press: translateY(2px);
+  --font: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  --font-display: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  --heading-case: uppercase;
+  --heading-weight: 900;
+  --heading-tracking: -0.02em;
+  --nav-active-bg: #000000;
+  --nav-active-ink: #ffffff;
+  --nav-active-shadow: none;
+  --chart-gap: #000000;
+  --chart-gap-w: 2;
+}
+
+/*
+  Clay (claymorphism): soft periwinkle, very round puffy surfaces made of
+  inner + outer shadows instead of borders, and bouncy press feedback.
+*/
+[data-theme="clay"] {
+  color-scheme: light;
+  --bg: #e6e2ff;
+  --panel: #f4f2ff;
+  --sidebar: #dcd6ff;
+  --sidebar-ink: #2b2450;
+  --sidebar-muted: #6b6396;
+  --sidebar-active: #f4f2ff;
+  --border: transparent;
+  --track: #e3deff;
+  --track-strong: #c5bcf5;
+  --text: #2b2450;
+  --text-2: #5f5790;
+  --text-3: #8d86b5;
+  --accent: #7c5cff;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(124, 92, 255, 0.16);
+  --ghost: #ff8fb1;
+  --danger: #e5557a;
+  --warn: #b07a12;
+  --good: #2fa67a;
+  --banner: #fff1d6;
+  --gauge-fill: #7c5cff;
+  --gauge-warn: #e5557a;
+  --radius: 26px;
+  --radius-sm: 16px;
+  --border-w: 0px;
+  --shadow: 10px 10px 22px rgba(108, 92, 200, 0.22), -8px -8px 18px rgba(255, 255, 255, 0.85),
+    inset 3px 3px 6px rgba(255, 255, 255, 0.75), inset -4px -4px 8px rgba(108, 92, 200, 0.12);
+  --shadow-btn: 5px 5px 12px rgba(108, 92, 200, 0.25), -4px -4px 10px rgba(255, 255, 255, 0.9),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.8), inset -2px -2px 5px rgba(108, 92, 200, 0.15);
+  --shadow-pop: 14px 14px 30px rgba(108, 92, 200, 0.3), -6px -6px 16px rgba(255, 255, 255, 0.8);
+  --press: scale(0.95);
+  --press-shadow: inset 4px 4px 8px rgba(108, 92, 200, 0.25), inset -3px -3px 6px rgba(255, 255, 255, 0.8);
+  --ease: cubic-bezier(0.34, 1.56, 0.64, 1);
   --font: ui-rounded, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --font-display: ui-rounded, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --nav-active-shadow: 5px 5px 12px rgba(108, 92, 200, 0.25), -4px -4px 10px rgba(255, 255, 255, 0.9);
+  --chart-gap: #f4f2ff;
+  --chart-gap-w: 3;
 }
 
 /* Sea Glass: frosted mint surfaces, deep teal ink and accent. */
@@ -133,7 +262,8 @@ body {
   font-size: 14px;
   line-height: 1.45;
   color: var(--text);
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--pattern);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -141,7 +271,9 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  letter-spacing: -0.01em;
+  font-weight: var(--heading-weight);
+  letter-spacing: var(--heading-tracking);
+  text-transform: var(--heading-case);
   line-height: 1.2;
 }
 
@@ -164,12 +296,23 @@ h3 {
 .btn {
   font: inherit;
   font-size: 13px;
-  border: 1px solid var(--border);
+  border: max(1px, var(--border-w)) solid var(--border);
   background: var(--panel);
   color: var(--text);
   border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-btn);
   padding: 6px 12px;
   cursor: pointer;
+  /* Microinteraction: buttons visibly press in (style set by the theme). */
+  transition:
+    transform 0.18s var(--ease),
+    box-shadow 0.18s var(--ease),
+    background-color 0.15s,
+    color 0.15s;
+}
+.btn:active:not(:disabled) {
+  transform: var(--press);
+  box-shadow: var(--press-shadow);
 }
 .btn:hover {
   border-color: var(--accent);
@@ -193,6 +336,11 @@ h3 {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -227,6 +375,56 @@ h3 {
 }
 .panel {
   background: var(--panel);
-  border: 1px solid var(--border);
+  border: var(--border-w) solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* ---- Theme-specific element styles (higher specificity than component CSS) ---- */
+:root[data-theme="brutalist"] .btn:hover:not(:disabled) {
+  background: #000;
+  color: #fff;
+  border-color: #000;
+}
+:root[data-theme="brutalist"] .seg button.active {
+  background: #000;
+  color: #fff;
+  box-shadow: none;
+}
+:root[data-theme="brutalist"] .seg {
+  border: 3px solid #000;
+  border-radius: 0;
+  padding: 0;
+}
+:root[data-theme="brutalist"] a,
+:root[data-theme="brutalist"] .link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:root[data-theme="funky"] .seg {
+  border: 2.5px solid #111;
+  box-shadow: 3px 3px 0 #111;
+}
+:root[data-theme="funky"] .seg button.active {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: none;
+}
+:root[data-theme="funky"] .btn.primary {
+  background: #00b8a9;
+  border-color: #111;
+  color: #111;
+}
+:root[data-theme="clay"] .seg {
+  box-shadow: var(--press-shadow);
+  border-radius: 999px;
+}
+:root[data-theme="clay"] .seg button {
+  border-radius: 999px;
+}
+:root[data-theme="clay"] .seg button.active {
+  box-shadow: var(--shadow-btn);
+}
+:root[data-theme="clay"] .btn {
+  border-color: transparent;
 }

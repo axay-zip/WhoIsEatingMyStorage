@@ -34,7 +34,7 @@ const DEFAULT_PREFS: Prefs = { theme: "system", viewMode: "sunburst", icicleOrie
 
 /** Allowed values per pref, used to reject garbage from localStorage. */
 const ALLOWED: { [K in keyof Prefs]: readonly Prefs[K][] } = {
-  theme: ["system", "light", "dark", "funky", "seaglass"],
+  theme: ["system", "light", "dark", "seaglass", "funky", "brutalist", "clay"],
   viewMode: ["sunburst", "treemap", "icicle"],
   icicleOrientation: ["icicle", "flame"],
   colorMode: ["type", "age", "depth", "growth"],

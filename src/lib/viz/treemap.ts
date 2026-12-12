@@ -48,6 +48,12 @@ export const treemapRenderer: ViewRenderer = {
         ctx.fillStyle = s.dark ? mix(base, "#000000", 0.45) : mix(base, "#ffffff", 0.55);
       }
       ctx.fillRect(sh.x0, sh.y0, w, h);
+      if (s.gapW >= 2 && w > 4 && h > 4) {
+        // Bold outlines for themes that ask for them (Funky 90s, Brutalist).
+        ctx.lineWidth = s.gapW / 2;
+        ctx.strokeStyle = s.gap;
+        ctx.strokeRect(sh.x0, sh.y0, w, h);
+      }
       if (sh.key === s.hoveredKey || sh.key === s.selectedKey) {
         ctx.lineWidth = 2;
         ctx.strokeStyle = s.ink;

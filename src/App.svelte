@@ -20,12 +20,19 @@
   let systemDark = $state(media.matches);
   let dark = $state(false);
   /** Theme colours the canvas needs (CSS variables cannot be used in canvas drawing). */
-  let palette = $state({ surface: "#ffffff", track: "#e6eaf0", ink: "#17212b", muted: "#5a6573" });
+  let palette = $state({ surface: "#ffffff", track: "#e6eaf0", ink: "#17212b", muted: "#5a6573", gap: "#ffffff", gapW: 1.5 });
 
   // Apply the theme whenever the choice or the OS setting changes.
   $effect(() => {
     dark = applyTheme(app.prefs.theme, systemDark) === "dark";
-    palette = { surface: cssVar("--panel"), track: cssVar("--track"), ink: cssVar("--text"), muted: cssVar("--text-2") };
+    palette = {
+      surface: cssVar("--panel"),
+      track: cssVar("--track"),
+      ink: cssVar("--text"),
+      muted: cssVar("--text-2"),
+      gap: cssVar("--chart-gap") || cssVar("--panel"),
+      gapW: Number(cssVar("--chart-gap-w")) || 1.5,
+    };
   });
 
   onMount(() => {

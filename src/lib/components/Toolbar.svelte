@@ -95,7 +95,7 @@
     font: inherit;
     background: var(--panel);
     color: var(--text);
-    border: 1px solid var(--border);
+    border: var(--border-w) solid var(--border);
     border-radius: 7px;
     padding: 4px 6px;
   }

@@ -7,7 +7,8 @@ release must have a higher version than the last so installers upgrade in place.
 
 ### Added
 - **Smart Reclaim** page: 46 built-in rules for Windows, macOS and Linux (dependency and build folders, package-manager caches, browser caches, temporary files, crash dumps, old installers in Downloads, Docker and WSL disks, Windows Update leftovers …). Each finding has a safety label; trash-type findings can be ticked and moved to the Recycle Bin / Trash after a confirmation, others show the command or steps to run. Nothing is counted twice.
-- **Themes:** System, Light, Dark, Funky and Sea Glass. The window title bar and charts follow the theme.
+- **Themes:** System, Light, Dark and Sea Glass, plus three trend-inspired themes that change elements, not just colours: **Funky 90s** (Memphis confetti background, black outlines, hard offset shadows, poster type, emoji icons, outlined charts), **Brutalist** (square corners, 3 px black borders, monospace text, upper-case headings, inverted selections) and **Clay** (claymorphism: very round, puffy surfaces, bouncy press feedback). The window title bar and charts follow the theme.
+- Press feedback on buttons, nav items and theme cards (off with reduced motion).
 - **New layout:** a sidebar with Drives, Explore, Reclaim, History, Ghost Space and Settings pages, and a drive-fill gauge. The Drives page lists folders scanned before.
 
 ### Changed

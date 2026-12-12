@@ -41,6 +41,11 @@ export const icicleRenderer: ViewRenderer = {
       ctx.fillStyle = sh.depth === 0 ? s.track : colorFor(sh.node, sh.depth, s.colorMode, s.nowSecs, s.dark);
       // 1px surface gap on the right and bottom of every cell.
       ctx.fillRect(sh.x0, sh.y0, Math.max(0, w - 1), Math.max(0, h - 1));
+      if (s.gapW >= 2 && w > 4) {
+        ctx.lineWidth = s.gapW / 2;
+        ctx.strokeStyle = s.gap;
+        ctx.strokeRect(sh.x0, sh.y0, Math.max(0, w - 1), Math.max(0, h - 1));
+      }
       if (sh.key === s.hoveredKey || sh.key === s.selectedKey) {
         ctx.lineWidth = 2;
         ctx.strokeStyle = s.ink;

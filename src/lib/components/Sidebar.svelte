@@ -8,6 +8,7 @@
   import { appInfo } from "../api";
   import { formatBytes } from "../format";
   import { app, type Page } from "../stores.svelte";
+  import { THEMES } from "../theme";
 
   let version = $state("");
   onMount(() => {
@@ -24,6 +25,10 @@
     { id: "history", label: "History", needsScan: true, icon: "history" },
     { id: "ghost", label: "Ghost Space", needsScan: true, icon: "ghost" },
   ];
+
+  /** Funky 90s swaps the line icons for emoji. */
+  const emoji = $derived(THEMES.find((t) => t.id === app.prefs.theme)?.icons === "emoji");
+  const EMOJI: Record<string, string> = { drive: "💽", explore: "🍩", reclaim: "♻️", history: "⏳", ghost: "👻", settings: "⚙️" };
 
   const vol = $derived(app.info?.volume ?? null);
   const pct = $derived(vol && vol.total ? vol.used / vol.total : 0);
@@ -58,6 +63,7 @@
           title={disabled ? "Scan a drive or folder first" : it.label}
           onclick={() => (app.page = it.id)}
         >
+          {#if emoji}<span class="emo" aria-hidden="true">{EMOJI[it.icon]}</span>{:else}
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="ico">
             {#if it.icon === "drive"}
               <rect x="3" y="6" width="18" height="12" rx="3" /><circle cx="16.5" cy="12" r="1.3" class="fill" /><path d="M6.5 12h5" />
@@ -71,6 +77,7 @@
               <path d="M6 20V11a6 6 0 0 1 12 0v9l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5z" /><circle cx="10" cy="11" r="0.9" class="fill" /><circle cx="14" cy="11" r="0.9" class="fill" />
             {/if}
           </svg>
+          {/if}
           <span class="label">{it.label}</span>
           {#if it.id === "reclaim" && reclaimable}
             <span class="pill num">{formatBytes(reclaimable)}</span>
@@ -108,10 +115,12 @@
   {/if}
 
   <button class="settings" class:active={app.page === "settings"} onclick={() => (app.page = "settings")}>
+    {#if emoji}<span class="emo" aria-hidden="true">{EMOJI.settings}</span>{:else}
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" class="ico">
       <circle cx="12" cy="12" r="3" />
       <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" />
     </svg>
+    {/if}
     <span class="label">Settings</span>
     {#if version}<span class="ver small">v{version}</span>{/if}
   </button>
@@ -127,7 +136,7 @@
     background: var(--sidebar);
     color: var(--sidebar-ink);
     padding: 16px 12px 12px;
-    border-right: 1px solid var(--border);
+    border-right: var(--border-w) solid var(--border);
   }
   .brand {
     display: flex;
@@ -168,9 +177,28 @@
   }
   .nav button.active,
   .settings.active {
-    background: var(--sidebar-active);
+    background: var(--nav-active-bg);
+    color: var(--nav-active-ink);
     font-weight: 600;
-    box-shadow: inset 3px 0 0 var(--accent);
+    box-shadow: var(--nav-active-shadow);
+  }
+  .nav button,
+  .settings {
+    /* Microinteraction: nav items nudge when pressed. */
+    transition:
+      transform 0.18s var(--ease),
+      background-color 0.15s;
+  }
+  .nav button:active:not(:disabled),
+  .settings:active {
+    transform: var(--press);
+  }
+  .emo {
+    width: 18px;
+    text-align: center;
+    font-size: 16px;
+    line-height: 1;
+    flex: none;
   }
   .nav button:disabled {
     color: var(--sidebar-muted);
@@ -215,7 +243,10 @@
     margin: 10px 4px 12px;
     padding: 12px;
     border-radius: var(--radius);
-    background: var(--sidebar-active);
+    background: var(--panel);
+    color: var(--text);
+    border: var(--border-w) solid var(--border);
+    box-shadow: var(--shadow);
   }
   .g-head {
     display: flex;
@@ -267,6 +298,10 @@
   .ver {
     margin-left: auto;
     color: var(--sidebar-muted);
+  }
+  .active .ver {
+    color: inherit;
+    opacity: 0.7;
   }
   .label {
     white-space: nowrap;

@@ -20,7 +20,12 @@ the space goes as a **zoomable sunburst**, a **squarified treemap** or an
   labelled *Rebuilt automatically*, *Probably safe* or *Review first*. Tick items and move them to the
   Recycle Bin / Trash, or copy the tool's own cleanup command (for example `npm cache clean --force`).
   The app never runs those commands and never deletes permanently.
-- **Five themes.** System, Light, Dark, Funky and Sea Glass (Settings › Theme).
+- **Seven themes** (Settings › Theme). System, Light, Dark and Sea Glass are calm colour themes.
+  Funky 90s, Brutalist and Clay, inspired by current UI trends, also change shapes, borders,
+  shadows, fonts and icons: Memphis confetti with black outlines, hard shadows and emoji (Funky 90s);
+  square black-and-white blocks with loud type (Brutalist); and soft, puffy shapes (Clay).
+  Buttons and menu items respond to presses in each theme's own way, which is turned off when
+  your system asks for reduced motion.
 - **Three views, one model.** Switch between sunburst, treemap and icicle/flame
   (keys `1` `2` `3`, `F` flips icicle ↔ flame). The zoom position, selection and
   colours stay the same when you switch.

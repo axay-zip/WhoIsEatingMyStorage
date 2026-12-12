@@ -3,7 +3,7 @@
 // applies the choice to the page and the window title bar.
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
-export type ThemeId = "system" | "light" | "dark" | "funky" | "seaglass";
+export type ThemeId = "system" | "light" | "dark" | "seaglass" | "funky" | "brutalist" | "clay";
 export type Base = "light" | "dark";
 
 export interface ThemeDef {
@@ -12,16 +12,22 @@ export interface ThemeDef {
   description: string;
   /** Chart palette and title bar follow this. "system" follows the OS. */
   base: Base | "system";
+  /** Sidebar icons: thin line drawings, or emoji (Funky 90s). */
+  icons: "line" | "emoji";
   /** Three colours for the picker preview: background, surface, accent. */
   swatch: [string, string, string];
 }
 
+// The last three change shapes, borders, shadows, type and icons too, inspired by
+// the "Funky 90s", "Brutalism" and claymorphism UI trends.
 export const THEMES: ThemeDef[] = [
-  { id: "system", label: "System", description: "Follows your computer's light or dark setting.", base: "system", swatch: ["#EEF1F5", "#171C23", "#2D6CDF"] },
-  { id: "light", label: "Light", description: "Cool, quiet greys.", base: "light", swatch: ["#EEF1F5", "#FFFFFF", "#2D6CDF"] },
-  { id: "dark", label: "Dark", description: "Easy on the eyes at night.", base: "dark", swatch: ["#0F1318", "#171C23", "#5B8DEF"] },
-  { id: "funky", label: "Funky", description: "Grape, hot pink and sunshine.", base: "dark", swatch: ["#1B0F2E", "#2A174A", "#FF4FA3"] },
-  { id: "seaglass", label: "Sea Glass", description: "Calm teal and frosted mint.", base: "light", swatch: ["#E3F1EE", "#F7FBFA", "#0F7C78"] },
+  { id: "system", label: "System", description: "Follows your computer's light or dark setting.", base: "system", icons: "line", swatch: ["#EEF1F5", "#171C23", "#2D6CDF"] },
+  { id: "light", label: "Light", description: "Cool, quiet greys.", base: "light", icons: "line", swatch: ["#EEF1F5", "#FFFFFF", "#2D6CDF"] },
+  { id: "dark", label: "Dark", description: "Easy on the eyes at night.", base: "dark", icons: "line", swatch: ["#0F1318", "#171C23", "#5B8DEF"] },
+  { id: "seaglass", label: "Sea Glass", description: "Calm teal and frosted mint.", base: "light", icons: "line", swatch: ["#E3F1EE", "#F7FBFA", "#0F7C78"] },
+  { id: "funky", label: "Funky 90s", description: "Memphis confetti, black outlines, hard shadows and emoji.", base: "light", icons: "emoji", swatch: ["#EDE4FF", "#FFFFFF", "#FF3D8B"] },
+  { id: "brutalist", label: "Brutalist", description: "Black and white, square corners, heavy borders, loud type.", base: "light", icons: "line", swatch: ["#FFFFFF", "#000000", "#0000EE"] },
+  { id: "clay", label: "Clay", description: "Soft, puffy shapes that squish when you press them.", base: "light", icons: "line", swatch: ["#E6E2FF", "#F4F2FF", "#7C5CFF"] },
 ];
 
 export const THEME_IDS = THEMES.map((t) => t.id);

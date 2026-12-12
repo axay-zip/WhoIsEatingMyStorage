@@ -36,6 +36,9 @@ export interface DrawStyle {
   track: string;
   ink: string;
   muted: string;
+  /** Gap between slices/cells: colour and width in px (themes make it bold). */
+  gap: string;
+  gapW: number;
 }
 
 export interface ViewRenderer {
