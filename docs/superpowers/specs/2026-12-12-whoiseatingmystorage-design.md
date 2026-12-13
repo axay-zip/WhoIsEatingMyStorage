@@ -96,5 +96,5 @@ Known Phase 1 limits:
 | 2 | Scan history, snapshot diff, growth colouring, forecast, tray (no scheduled scans, by decision) | `plans/2026-12-13-phase2-history-growth-forecast.md` — done in 0.2.0 |
 | 3 | Smart reclaim rule engine, themes, sidebar layout | `plans/2026-12-13-phase3-reclaim-themes-sidebar.md` — done in 0.3.0 |
 | 4 | Which apps write to disk: per-app totals without admin rights (privileged per-folder tracing left out by decision) | `plans/2026-12-13-phase4-app-writers.md` — done in 0.4.0 |
-| 5 | Fast scan backends (NTFS MFT, getattrlistbulk), Windows hardlink dedupe | later |
+| 5 | Fast NTFS file-table scan with Windows hardlink dedupe (macOS getattrlistbulk postponed until it can be tested) | `plans/2026-12-13-phase5-fast-scan.md` — done in 0.5.0 |
 | 6 | Android app, iOS viewer | later |

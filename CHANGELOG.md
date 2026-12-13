@@ -3,6 +3,20 @@
 All notable changes to this project. Versions follow `major.minor.patch`; each
 release must have a higher version than the last so installers upgrade in place.
 
+## [0.5.0] — Phase 5
+
+### Added
+- **Fast NTFS scan:** on Windows, running as administrator, scanning a whole NTFS drive reads its file table ($MFT) directly. Measured on a 330 GB system drive with 1,059,286 files: 3.6 s instead of 125.8 s. Falls back to the normal scanner automatically (not admin, not a drive root, not NTFS, or any read problem).
+- The fast scan includes folders the normal scan cannot open (for example System Volume Information, 18 GB of restore points on the test drive) and counts hardlinked files once (65,544 duplicate links on the test drive, mostly in Windows\WinSxS).
+- "fast NTFS scan" label in Explore; a Drives-page tip to restart as administrator on Windows.
+- Developer tool `ntfs_compare` comparing both scanners.
+
+### Changed
+- Ghost Space: for fast scans, restore points count as part of the scan and the WinSxS over-count note is no longer shown.
+
+### Postponed
+- The macOS bulk-attribute (`getattrlistbulk`) scanner: it cannot be tested on the development machine yet.
+
 ## [0.4.0] — Phase 4
 
 ### Added
