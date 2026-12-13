@@ -10,6 +10,7 @@ import type {
   Settings,
   SnapshotMeta,
   UsageTrend,
+  WritersReport,
   PermissionStatus,
   ScanDone,
   ScanFailed,
@@ -67,3 +68,6 @@ export const recentScans = () => invoke<SnapshotMeta[]>("recent_scans");
 export const getReclaim = (scanId: number) => invoke<ReclaimReport>("get_reclaim", { scanId });
 export const reclaim = (scanId: number, picks: { ruleId: string; nodeId: number }[]) =>
   invoke<ReclaimResult>("reclaim", { scanId, picks });
+
+// ---- Phase 4 ----
+export const getWriters = (days: number) => invoke<WritersReport>("get_writers", { days });

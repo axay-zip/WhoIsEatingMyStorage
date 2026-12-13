@@ -73,6 +73,7 @@ pub fn run() {
             history_cmds::get_usage_trend,
             history_cmds::save_png,
             history_cmds::recent_scans,
+            history_cmds::get_writers,
             reclaim_cmds::get_reclaim,
             reclaim_cmds::reclaim,
         ])

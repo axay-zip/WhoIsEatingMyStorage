@@ -23,12 +23,13 @@
     { id: "explore", label: "Explore", needsScan: true, icon: "explore" },
     { id: "reclaim", label: "Reclaim", needsScan: true, icon: "reclaim" },
     { id: "history", label: "History", needsScan: true, icon: "history" },
+    { id: "writers", label: "Writers", needsScan: false, icon: "writers" },
     { id: "ghost", label: "Ghost Space", needsScan: true, icon: "ghost" },
   ];
 
   /** Funky 90s swaps the line icons for emoji. */
   const emoji = $derived(THEMES.find((t) => t.id === app.prefs.theme)?.icons === "emoji");
-  const EMOJI: Record<string, string> = { drive: "💽", explore: "🍩", reclaim: "♻️", history: "⏳", ghost: "👻", settings: "⚙️" };
+  const EMOJI: Record<string, string> = { drive: "💽", explore: "🍩", reclaim: "♻️", history: "⏳", writers: "✍️", ghost: "👻", settings: "⚙️" };
 
   const vol = $derived(app.info?.volume ?? null);
   const pct = $derived(vol && vol.total ? vol.used / vol.total : 0);
@@ -73,6 +74,8 @@
               <path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.6" /><path d="M20 4v4.6h-4.6" /><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.4" /><path d="M4 20v-4.6h4.6" />
             {:else if it.icon === "history"}
               <circle cx="12" cy="12" r="8" /><path d="M12 7.5V12l3 2" />
+            {:else if it.icon === "writers"}
+              <path d="M4 20h16" /><path d="M14.5 4.5l4 4L9 18H5v-4z" />
             {:else}
               <path d="M6 20V11a6 6 0 0 1 12 0v9l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5z" /><circle cx="10" cy="11" r="0.9" class="fill" /><circle cx="14" cy="11" r="0.9" class="fill" />
             {/if}

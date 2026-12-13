@@ -29,6 +29,7 @@ tauri-plugin-clipboard-manager = "=2.5.0"
 base64 = "=0.22.1"
 wie-history = { path = "../crates/history" }
 wie-reclaim = { path = "../crates/reclaim" }
+wie-writers = { path = "../crates/writers" }
 
 [target."cfg(unix)".dependencies]
 libc = "=0.2.191"

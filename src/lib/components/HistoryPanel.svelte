@@ -8,6 +8,18 @@
   import { app, compareWith, loadHistory, zoomTo } from "../stores.svelte";
   import type { SnapshotMeta } from "../types";
   import { forecastText, sparklinePoints } from "../trend";
+  import { onMount } from "svelte";
+  import { getWriters } from "../api";
+  import type { WriterStat } from "../types";
+  import { likelyWriter } from "../writers";
+
+  // Writers of the last 30 days, for "probably written by" hints.
+  let writers = $state<WriterStat[]>([]);
+  onMount(() => {
+    getWriters(30)
+      .then((r) => (writers = r.apps))
+      .catch(() => {});
+  });
 
   let busy = $state<string | null>(null);
   let error = $state<string | null>(null);
@@ -81,8 +93,10 @@
         <p class="small muted label">Grew the most</p>
         <ul class="changes">
           {#each app.growers as g (g.id)}
+            {@const who = likelyWriter(g.path, writers)}
             <li>
               <button class="name" title={g.path} onclick={() => zoomTo(g.id)}>{g.path || "(scan root)"}</button>
+              {#if who}<span class="who small muted" title="A guess based on the folder name and what this app wrote recently">probably {who.display}</span>{/if}
               <span class="up">+{formatBytes(g.delta)}</span>
             </li>
           {/each}
@@ -216,6 +230,10 @@
   }
   .name:hover {
     color: var(--accent);
+  }
+  .who {
+    flex: none;
+    font-style: italic;
   }
   .up {
     color: var(--danger);

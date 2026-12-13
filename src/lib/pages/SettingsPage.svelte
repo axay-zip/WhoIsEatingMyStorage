@@ -22,8 +22,12 @@
   });
 
   async function setClose(v: CloseBehavior) {
+    await save({ closeBehavior: v });
+  }
+
+  async function save(patch: Partial<Settings>) {
     if (!settings) return;
-    const next = { ...settings, closeBehavior: v };
+    const next = { ...settings, ...patch };
     saving = true;
     error = null;
     try {
@@ -86,6 +90,20 @@
         </span>
       </label>
     </div>
+  {/if}
+
+  <h2>Which apps write to the disk</h2>
+  {#if settings}
+    <label class="choice panel toggle">
+      <input type="checkbox" disabled={saving} checked={settings.trackWriters} onchange={(e) => save({ trackWriters: e.currentTarget.checked })} />
+      <span>
+        <b>Track how much each app writes</b><br />
+        <span class="muted small">
+          Reads each app's "bytes written" counter about once a minute while this app runs, for the Writers page. Only
+          totals per app are kept, on this computer, for 60 days. No admin rights are used.
+        </span>
+      </span>
+    </label>
   {/if}
 
   <h2>About</h2>
@@ -183,6 +201,9 @@
     align-items: flex-start;
     padding: 12px 14px;
     cursor: pointer;
+  }
+  .toggle {
+    max-width: 640px;
   }
   .choice input {
     margin-top: 3px;
