@@ -12,6 +12,7 @@ use tauri::{AppHandle, Manager};
 use wie_history::{HistoryStore, Sample, snapshot_from_tree};
 use wie_scanner::Tree;
 use wie_volumes::VolumeInfo;
+use wie_writers::{SysinfoSource, Tracker, WriterLog, WritersReport};
 
 use crate::settings::{CloseBehavior, Settings};
 
@@ -24,18 +25,41 @@ pub fn now_secs() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
 }
 
+/// How often per-app write counters are read.
+const WRITER_SAMPLE_EVERY: Duration = Duration::from_secs(60);
+/// The writers log is saved every this many samples (and pruned).
+const WRITER_SAVE_EVERY: u32 = 5;
+
+/// Per-app write tracking state (Phase 4).
+struct Writers {
+    source: SysinfoSource,
+    tracker: Tracker,
+    log: WriterLog,
+    unsaved: u32,
+}
+
 pub struct Services {
     pub history: HistoryStore,
     config_dir: PathBuf,
     settings: Mutex<Settings>,
+    writers: Mutex<Writers>,
+    writers_path: PathBuf,
 }
 
 impl Services {
     pub fn new(data_dir: &Path, config_dir: &Path) -> Services {
+        let writers_path = data_dir.join("history").join("writers.json");
         Services {
             history: HistoryStore::new(data_dir.join("history")),
             config_dir: config_dir.to_path_buf(),
             settings: Mutex::new(Settings::load(config_dir)),
+            writers: Mutex::new(Writers {
+                source: SysinfoSource::default(),
+                tracker: Tracker::default(),
+                log: WriterLog::load(&writers_path),
+                unsaved: 0,
+            }),
+            writers_path,
         }
     }
 
@@ -45,8 +69,41 @@ impl Services {
 
     pub fn set_settings(&self, s: Settings) -> std::io::Result<()> {
         s.save(&self.config_dir)?;
+        if !s.track_writers {
+            // Forget baselines so turning tracking back on does not count the gap.
+            let mut w = self.writers.lock().expect("writers poisoned");
+            w.tracker = Tracker::default();
+            let _ = w.log.save(&self.writers_path);
+            w.unsaved = 0;
+        }
         *self.settings.lock().expect("settings poisoned") = s;
         Ok(())
+    }
+
+    /// One writer sample: read every process's write counter and add the
+    /// differences to today's totals. Does nothing when tracking is off.
+    pub fn sample_writers(&self) {
+        if !self.settings().track_writers {
+            return;
+        }
+        let now = now_secs();
+        let mut w = self.writers.lock().expect("writers poisoned");
+        let readings = w.source.read();
+        let deltas = w.tracker.observe(&readings, now);
+        w.log.add(now, &deltas);
+        w.unsaved += 1;
+        if w.unsaved >= WRITER_SAVE_EVERY {
+            w.log.prune(now);
+            if let Err(e) = w.log.save(&self.writers_path) {
+                eprintln!("writers: could not save: {e}");
+            }
+            w.unsaved = 0;
+        }
+    }
+
+    /// Top writers over the last `days` days.
+    pub fn writers_report(&self, days: u32) -> WritersReport {
+        self.writers.lock().expect("writers poisoned").log.top(now_secs(), days, 30)
     }
 
     /// Saves a snapshot of a finished scan and a forced usage sample.
@@ -89,12 +146,20 @@ impl Services {
     }
 }
 
-/// Starts the background sampling thread (runs while the app runs, including in the tray).
+/// Starts the background sampling threads (they run while the app runs,
+/// including in the tray): drive usage for the forecast, and per-app writes.
 pub fn start_sampler(services: Arc<Services>) {
+    let drives = services.clone();
     thread::spawn(move || {
         loop {
-            services.sample_known_drives();
+            drives.sample_known_drives();
             thread::sleep(SAMPLE_CHECK_EVERY);
+        }
+    });
+    thread::spawn(move || {
+        loop {
+            services.sample_writers();
+            thread::sleep(WRITER_SAMPLE_EVERY);
         }
     });
 }

@@ -20,7 +20,7 @@ import type {
 export const VIEW_DEPTH = 6;
 export const MIN_FRACTION = 0.002;
 
-export type Page = "drives" | "explore" | "ghost" | "history" | "reclaim" | "settings";
+export type Page = "drives" | "explore" | "ghost" | "history" | "reclaim" | "writers" | "settings";
 
 export interface Prefs {
   theme: ThemeId;

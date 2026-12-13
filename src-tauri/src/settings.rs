@@ -17,10 +17,18 @@ pub enum CloseBehavior {
     Tray,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
     pub close_behavior: CloseBehavior,
+    /// Sample how many bytes each app writes (Phase 4). On by default.
+    pub track_writers: bool,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Settings { close_behavior: CloseBehavior::Quit, track_writers: true }
+    }
 }
 
 const FILE: &str = "settings.json";
@@ -55,9 +63,20 @@ mod tests {
     }
 
     #[test]
+    fn old_settings_file_turns_writer_tracking_on() {
+        let d = std::env::temp_dir().join(format!("wie-settings-old-{}", std::process::id()));
+        fs::create_dir_all(&d).unwrap();
+        fs::write(d.join(FILE), br#"{"closeBehavior":"tray"}"#).unwrap();
+        let s = Settings::load(&d);
+        assert_eq!(s.close_behavior, CloseBehavior::Tray);
+        assert!(s.track_writers);
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
     fn save_then_load_roundtrip() {
         let d = std::env::temp_dir().join(format!("wie-settings-rt-{}", std::process::id()));
-        let s = Settings { close_behavior: CloseBehavior::Tray };
+        let s = Settings { close_behavior: CloseBehavior::Tray, track_writers: false };
         s.save(&d).unwrap();
         assert_eq!(Settings::load(&d), s);
         assert!(String::from_utf8(fs::read(d.join(FILE)).unwrap()).unwrap().contains("\"tray\""));

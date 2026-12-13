@@ -160,6 +160,7 @@ export type CloseBehavior = "quit" | "tray";
 
 export interface Settings {
   closeBehavior: CloseBehavior;
+  trackWriters: boolean;
 }
 
 export interface AppInfo {
@@ -206,4 +207,25 @@ export interface ReclaimResult {
   freed: number;
   moved: number;
   failed: [string, string][];
+}
+
+// ---- Phase 4: which apps write to disk ----
+
+export interface WriterStat {
+  key: string;
+  display: string;
+  bytes: number;
+  share: number;
+  /** Bytes per day, oldest first. */
+  daily: number[];
+}
+
+export interface WritersReport {
+  days: number;
+  total: number;
+  apps: WriterStat[];
+  firstSample: number | null;
+  lastSample: number | null;
+  /** Windows counters include all I/O, so numbers are an upper bound. */
+  includesAllIo: boolean;
 }

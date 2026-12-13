@@ -43,6 +43,12 @@ pub fn set_settings(app: AppHandle, services: State<'_, Arc<Services>>, settings
     sync_tray(&app, settings.close_behavior).map_err(|e| e.to_string())
 }
 
+/// Apps that wrote the most in the last `days` days (Phase 4).
+#[tauri::command]
+pub fn get_writers(services: State<'_, Arc<Services>>, days: u32) -> wie_writers::WritersReport {
+    services.writers_report(days)
+}
+
 /// Saved scans of `root`, newest first.
 #[tauri::command]
 pub fn list_history(services: State<'_, Arc<Services>>, root: String) -> Vec<SnapshotMeta> {

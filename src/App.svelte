@@ -15,6 +15,7 @@
   import HistoryPage from "./lib/pages/HistoryPage.svelte";
   import ReclaimPage from "./lib/pages/ReclaimPage.svelte";
   import SettingsPage from "./lib/pages/SettingsPage.svelte";
+  import WritersPage from "./lib/pages/WritersPage.svelte";
 
   const media = window.matchMedia("(prefers-color-scheme: dark)");
   let systemDark = $state(media.matches);
@@ -70,6 +71,8 @@
         <HistoryPage />
       {:else if app.page === "ghost" && app.view}
         <GhostPage />
+      {:else if app.page === "writers"}
+        <WritersPage />
       {:else if app.page === "settings"}
         <SettingsPage />
       {:else}
