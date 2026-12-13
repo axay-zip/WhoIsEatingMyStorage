@@ -2,6 +2,9 @@
 //! normal walker and with the NTFS file-table reader and compare.
 //! Usage: cargo run -p wie-scanner --example ntfs_compare --release -- C:\ [output.txt]
 
+// The comparison only exists on Windows; elsewhere the helpers are unused.
+#![cfg_attr(not(windows), allow(unused))]
+
 use std::fmt::Write as _;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
