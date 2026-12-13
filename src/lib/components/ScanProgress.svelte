@@ -10,6 +10,9 @@
 
 <section class="progress">
   <h2>Scanning…</h2>
+  {#if (p?.files ?? 0) === 0 && (p?.dirs ?? 0) === 0}
+    <p class="muted small">Starting. On a whole NTFS drive with administrator rights this reads the file table first, which takes a few seconds.</p>
+  {/if}
   <div class="stats">
     <div><span class="num">{formatCount(p?.files ?? 0)}</span><span class="muted">files</span></div>
     <div><span class="num">{formatCount(p?.dirs ?? 0)}</span><span class="muted">folders</span></div>

@@ -2,7 +2,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { open } from "@tauri-apps/plugin-dialog";
-  import { listVolumes, recentScans } from "../api";
+  import { listVolumes, permissionsStatus, recentScans, relaunchElevated } from "../api";
   import { formatBytes } from "../format";
   import { app, beginScan } from "../stores.svelte";
   import type { SnapshotMeta, VolumeInfo } from "../types";
@@ -11,10 +11,14 @@
   let volumes = $state<VolumeInfo[]>([]);
   let recent = $state<SnapshotMeta[]>([]);
   let loading = $state(true);
+  /** Windows without admin rights: whole-drive scans could be much faster. */
+  let fastTip = $state(false);
 
   onMount(async () => {
     try {
       [volumes, recent] = await Promise.all([listVolumes(), recentScans().catch(() => [])]);
+      const p = await permissionsStatus().catch(() => null);
+      fastTip = !!p && p.os === "windows" && !p.elevated && volumes.some((v) => v.fsType.toLowerCase() === "ntfs");
     } catch (e) {
       app.error = String(e);
     } finally {
@@ -43,6 +47,16 @@
     </header>
 
     {#if app.error}<p class="error" role="alert">{app.error}</p>{/if}
+
+    {#if fastTip}
+      <div class="tip panel">
+        <span>
+          <b>Scan whole drives in seconds.</b>
+          <span class="muted">Running as administrator lets the app read the NTFS file table directly: typically 30× faster, it includes protected folders and counts hardlinks once.</span>
+        </span>
+        <button class="btn" onclick={() => relaunchElevated().catch((e) => (app.error = String(e)))}>Restart as admin</button>
+      </div>
+    {/if}
 
     <ul class="drives panel">
       {#if loading}<li class="muted">Looking for drives…</li>{/if}
@@ -85,6 +99,15 @@
 {/if}
 
 <style>
+  .tip {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    max-width: 880px;
+  }
   .drives,
   .recent {
     list-style: none;

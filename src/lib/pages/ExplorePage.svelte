@@ -162,6 +162,9 @@
         <h1 class="root" title={app.info?.root}>{middleEllipsis(app.info?.root ?? "", 60)}</h1>
         <div class="small muted num">
           {formatBytes(app.view.size)} in this view, {formatCount(app.info?.stats.files ?? 0)} files scanned
+          {#if app.info?.stats.method === "ntfsMft"}
+            <span class="fast" title="Read straight from the NTFS file table: fast, includes protected folders, counts hardlinks once">fast NTFS scan</span>
+          {/if}
           {#if app.compare}
             <span class="cmp">comparing with {new Date(app.compare.takenAt * 1000).toLocaleDateString()}</span>
           {/if}
@@ -256,6 +259,14 @@
   .root {
     font-size: 22px;
     margin: 0 0 2px;
+  }
+  .fast {
+    margin-left: 6px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
   }
   .cmp {
     color: var(--danger);

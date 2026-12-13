@@ -13,7 +13,7 @@ use std::time::Duration;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
 use wie_ghost::{DetectCtx, GhostReport, build_report};
-use wie_scanner::{NodeId, ScanCounters, ScanOptions, ScanStats, SizeMode, VizNode, scan};
+use wie_scanner::{NodeId, ScanCounters, ScanOptions, ScanStats, SizeMode, VizNode, scan_auto};
 use wie_volumes::VolumeInfo;
 
 use crate::permissions::{self, PermissionStatus};
@@ -90,7 +90,8 @@ pub fn start_scan(app: AppHandle, state: State<'_, Arc<AppState>>, root: String)
     }
 
     thread::spawn(move || {
-        let result = scan(&root, &ScanOptions::default(), &counters, &cancel);
+        // Whole NTFS drives are read from the file table when running as admin (much faster).
+        let result = scan_auto(&root, &ScanOptions::default(), &counters, &cancel);
         finished.store(true, Ordering::Relaxed);
         match result {
             Ok(tree) => {
