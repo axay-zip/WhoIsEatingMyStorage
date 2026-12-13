@@ -142,6 +142,34 @@ pub fn scan(
     Ok(tree)
 }
 
+/// Scans `root` the fastest way available: on Windows, a whole NTFS drive is
+/// read straight from its file table when running as administrator;
+/// otherwise, or if that fails for any reason, the normal walker runs.
+pub fn scan_auto(
+    root: &Path,
+    opts: &ScanOptions,
+    counters: &ScanCounters,
+    cancel: &AtomicBool,
+) -> Result<Tree, ScanError> {
+    #[cfg(windows)]
+    {
+        if crate::ntfs::windows::drive_letter_root(root).is_some() {
+            match crate::ntfs::windows::scan_ntfs(root, counters, cancel) {
+                Ok(tree) => return Ok(tree),
+                Err(crate::ntfs::NtfsError::Cancelled) => return Err(ScanError::Cancelled),
+                Err(_) => {
+                    // Fall back to the walker with fresh counters.
+                    counters.files.store(0, Ordering::Relaxed);
+                    counters.dirs.store(0, Ordering::Relaxed);
+                    counters.bytes.store(0, Ordering::Relaxed);
+                    counters.errors.store(0, Ordering::Relaxed);
+                }
+            }
+        }
+    }
+    scan(root, opts, counters, cancel)
+}
+
 /// Inserts a DirResult under `parent` without recursion (deep trees are fine).
 fn insert(tree: &mut Tree, parent: NodeId, result: DirResult) {
     let mut stack = vec![(parent, result)];

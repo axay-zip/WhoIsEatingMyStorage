@@ -73,6 +73,17 @@ pub struct NewEntry {
     pub modified: Option<i64>,
 }
 
+/// How a tree was built.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ScanMethod {
+    /// Listing every folder (all OSes; no special rights).
+    #[default]
+    Walk,
+    /// Reading the NTFS file table directly (Windows, administrator).
+    NtfsMft,
+}
+
 /// Totals over the whole tree, used by the UI and Ghost Space.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -84,6 +95,7 @@ pub struct ScanStats {
     pub placeholder_logical: u64,
     pub hardlink_dups: u64,
     pub errors: u64,
+    pub method: ScanMethod,
 }
 
 /// The arena. Node 0 is the scan root.
@@ -91,6 +103,7 @@ pub struct ScanStats {
 pub struct Tree {
     nodes: Vec<Node>,
     root_path: PathBuf,
+    method: ScanMethod,
 }
 
 impl Tree {
@@ -107,11 +120,19 @@ impl Tree {
             modified: None,
             children: Vec::new(),
         };
-        Tree { nodes: vec![root], root_path }
+        Tree { nodes: vec![root], root_path, method: ScanMethod::Walk }
     }
 
     pub fn root(&self) -> NodeId {
         0
+    }
+
+    pub fn method(&self) -> ScanMethod {
+        self.method
+    }
+
+    pub fn set_method(&mut self, m: ScanMethod) {
+        self.method = m;
     }
 
     pub fn root_path(&self) -> &Path {
@@ -241,7 +262,7 @@ impl Tree {
 
     /// Counts over all nodes reachable from the root.
     pub fn stats(&self) -> ScanStats {
-        let mut s = ScanStats::default();
+        let mut s = ScanStats { method: self.method, ..Default::default() };
         let mut stack = vec![self.root()];
         while let Some(id) = stack.pop() {
             let n = &self.nodes[id as usize];

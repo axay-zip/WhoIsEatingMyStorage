@@ -58,6 +58,8 @@ export interface ScanStats {
   placeholderLogical: number;
   hardlinkDups: number;
   errors: number;
+  /** "walk" (folder listing) or "ntfsMft" (fast NTFS file-table read). */
+  method: "walk" | "ntfsMft";
 }
 
 export interface ScanProgress {

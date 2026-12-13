@@ -7,7 +7,7 @@ use crate::{Confidence, Detector, GhostItem, human};
 
 /// Volume Shadow Copy storage (restore points, backups). Not visible to a
 /// normal folder scan. Measuring it needs admin.
-pub fn vss_item(used: Option<u64>, elevated: bool) -> GhostItem {
+pub fn vss_item(used: Option<u64>, elevated: bool, inside_scan: bool) -> GhostItem {
     GhostItem {
         id: "vss".into(),
         label: match used {
@@ -16,11 +16,18 @@ pub fn vss_item(used: Option<u64>, elevated: bool) -> GhostItem {
         },
         bytes: used.map(|b| b as i64),
         confidence: if used.is_some() { Confidence::Measured } else { Confidence::Unknown },
-        explanation: "Windows keeps older versions of changed blocks for System Restore and backups. \
-            Manage them in System Protection settings."
-            .into(),
+        explanation: if inside_scan {
+            "Windows keeps older versions of changed blocks for System Restore and backups. This fast scan \
+             read them inside System Volume Information, so they are already in the total. Manage them in \
+             System Protection settings."
+                .into()
+        } else {
+            "Windows keeps older versions of changed blocks for System Restore and backups. \
+             Manage them in System Protection settings."
+                .into()
+        },
         requires_admin: used.is_none() && !elevated,
-        outside_scan: true,
+        outside_scan: !inside_scan,
     }
 }
 
@@ -119,7 +126,9 @@ mod live {
             let mut out = Vec::new();
             let fs = ctx.volume.fs_type.to_ascii_lowercase();
             if let Some(l) = &letter {
-                out.push(vss_item(shadow_storage_used(l), ctx.elevated));
+                // A file-table scan reads System Volume Information, where shadow copies live.
+                let fast = ctx.tree.method() == wie_scanner::ScanMethod::NtfsMft;
+                out.push(vss_item(shadow_storage_used(l), ctx.elevated, fast));
                 if fs == "ntfs" {
                     out.push(ntfs_meta_item(mft_size(l), ctx.elevated));
                 }
@@ -127,7 +136,10 @@ mod live {
             let tree = ctx.tree;
             let windows = child_ci(tree, tree.root(), "Windows");
             let winsxs = windows.and_then(|w| child_ci(tree, w, "WinSxS"));
-            out.extend(winsxs_item(winsxs.map(|id| tree.node(id).allocated)));
+            // Only the folder walk counts WinSxS hardlinks more than once.
+            if tree.method() != wie_scanner::ScanMethod::NtfsMft {
+                out.extend(winsxs_item(winsxs.map(|id| tree.node(id).allocated)));
+            }
             let found: Vec<(String, u64)> = ["hiberfil.sys", "pagefile.sys", "swapfile.sys"]
                 .iter()
                 .filter_map(|n| child_ci(tree, tree.root(), n).map(|id| (n.to_string(), tree.node(id).allocated)))
@@ -251,10 +263,12 @@ mod tests {
 
     #[test]
     fn vss_item_requires_admin_when_not_elevated() {
-        let i = vss_item(None, false);
+        let i = vss_item(None, false, false);
         assert!(i.requires_admin);
         assert_eq!(i.confidence, Confidence::Unknown);
-        assert_eq!(vss_item(Some(10), false).bytes, Some(10));
+        assert_eq!(vss_item(Some(10), false, false).bytes, Some(10));
+        assert!(vss_item(Some(10), true, false).outside_scan);
+        assert!(!vss_item(Some(10), true, true).outside_scan, "inside a file-table scan");
     }
 
     #[test]
