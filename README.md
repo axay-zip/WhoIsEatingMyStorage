@@ -5,7 +5,7 @@ the space goes as a **zoomable sunburst**, a **squarified treemap** or an
 **icicle / flame chart**, and explains the space a normal scan can't see with
 **Ghost Space**.
 
-> Status: version 0.4.0 — Phase 4 (desktop). Tested on Windows 11 and on Linux (Ubuntu 24.04
+> Status: version 0.5.0 — Phase 5 (desktop). Tested on Windows 11 and on Linux (Ubuntu 24.04
 > under WSL, library tests and Ghost Space report). macOS support is written
 > but not yet tested.
 
@@ -15,6 +15,11 @@ the space goes as a **zoomable sunburst**, a **squarified treemap** or an
 
 - **Sidebar layout.** Drives, Explore, Reclaim, History and Ghost Space each have their own page;
   the sidebar shows how full the scanned drive is.
+- **Fast NTFS scan** (Phase 5). On Windows, when the app runs as administrator and you scan a
+  whole NTFS drive, it reads the drive's file table directly instead of listing every folder.
+  On a 330 GB system drive with 1 million files: 3.6 seconds instead of about 2 minutes. It also
+  includes protected folders such as System Volume Information and counts hardlinks once, so the
+  Windows folder is no longer over-counted. In every other case the normal scanner runs.
 - **Who's writing to your disk** (Phase 4). The Writers page ranks apps by how many bytes they
   wrote today, in the last 7 days or 30 days, with a daily sparkline. It reads each app's own
   "bytes written" counter about once a minute while the app is open or in the tray, without admin
@@ -126,6 +131,8 @@ cargo run -p wie-scanner --example scan --release -- /path/to/folder
 cargo run -p wie-ghost --example report --release -- /
 # Print what Smart Reclaim finds in a folder
 cargo run -p wie-reclaim --example reclaim --release -- /path/to/folder
+# Windows, as administrator: compare the NTFS file-table scan with the folder walk
+cargo run -p wie-scanner --example ntfs_compare --release -- C:\
 # Print which apps wrote the most in the next 15 seconds
 cargo run -p wie-writers --example writers --release -- 15
 ```
@@ -195,14 +202,15 @@ The app runs as a normal user. More access lets it see more:
 
 | OS | Without extra rights | With extra rights |
 |---|---|---|
-| Windows | Most of the drive; some system folders are denied | **Administrator**: shadow copy storage, NTFS table size, more folders |
+| Windows | Most of the drive; some system folders are denied | **Administrator**: fast NTFS file-table scan of whole drives (all folders, hardlinks counted once), shadow copy storage, NTFS table size |
 | macOS | Home folder minus privacy-protected folders | **Full Disk Access** (System Settings › Privacy & Security): Mail, Messages, Safari, other users |
 | Linux | Your files and world-readable folders | **root**: everything, including other users' open deleted files |
 
 Known Phase 1 limits:
 
-- Windows hardlinks (mainly `Windows\WinSxS`) are counted once per link, so the
-  Windows folder can look bigger than it is. Ghost Space flags this.
+- Without administrator rights, Windows hardlinks (mainly `Windows\WinSxS`) are counted once per
+  link, so the Windows folder can look bigger than it is. Ghost Space flags this. The fast NTFS scan
+  (as administrator) counts them once.
 - The Mac App Store and Flatpak/Snap sandboxes block whole-disk scans, so builds
   are shipped as MSI/NSIS, DMG, AppImage and deb instead.
 
@@ -225,7 +233,8 @@ licenses         license texts of bundled third-party libraries
 ## Roadmap
 
 ~~Phase 2: scan history and growth diff, "disk full in N days" forecast~~ (done in 0.2.0) · ~~Phase 3: smart reclaim suggestions~~ (done in 0.3.0) · ~~Phase 4: which apps write the data~~ (per-app totals,
-done in 0.4.0; per-folder tracing left out by choice) · Phase 5: faster scanners (NTFS MFT, macOS bulk attributes) ·
+done in 0.4.0; per-folder tracing left out by choice) · ~~Phase 5: faster scanners~~ (NTFS file table,
+done in 0.5.0; the macOS bulk-attribute scanner is postponed until it can be tested on a Mac) ·
 Phase 6: Android app and iOS viewer. See the [design doc](docs/superpowers/specs/2026-12-12-whoiseatingmystorage-design.md).
 
 ## Acknowledgements
