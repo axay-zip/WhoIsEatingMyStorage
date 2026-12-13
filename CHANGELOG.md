@@ -3,6 +3,17 @@
 All notable changes to this project. Versions follow `major.minor.patch`; each
 release must have a higher version than the last so installers upgrade in place.
 
+## [0.4.0] — Phase 4
+
+### Added
+- **Writers page:** apps ranked by bytes written to disk today, in 7 days or in 30 days, with daily sparklines. Measured from each process's own counter about once a minute while the app runs (window or tray). No admin rights, no background service. Daily totals per app are kept for 60 days in the app's data folder.
+- **"Probably written by …"** hints next to History's "Grew the most" folders, matched by folder and app names. Shown as a guess.
+- Settings switch to turn write tracking off.
+
+### Notes
+- Windows counters include all of an app's I/O (some network and pipe traffic too), so Windows numbers are an upper bound.
+- Per-folder write tracing (ETW, fanotify, Endpoint Security) was left out on purpose: it needs admin rights or a privileged helper.
+
 ## [0.3.0] — Phase 3
 
 ### Added

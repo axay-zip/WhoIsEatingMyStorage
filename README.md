@@ -5,7 +5,7 @@ the space goes as a **zoomable sunburst**, a **squarified treemap** or an
 **icicle / flame chart**, and explains the space a normal scan can't see with
 **Ghost Space**.
 
-> Status: version 0.3.0 — Phase 3 (desktop). Tested on Windows 11 and on Linux (Ubuntu 24.04
+> Status: version 0.4.0 — Phase 4 (desktop). Tested on Windows 11 and on Linux (Ubuntu 24.04
 > under WSL, library tests and Ghost Space report). macOS support is written
 > but not yet tested.
 
@@ -15,6 +15,12 @@ the space goes as a **zoomable sunburst**, a **squarified treemap** or an
 
 - **Sidebar layout.** Drives, Explore, Reclaim, History and Ghost Space each have their own page;
   the sidebar shows how full the scanned drive is.
+- **Who's writing to your disk** (Phase 4). The Writers page ranks apps by how many bytes they
+  wrote today, in the last 7 days or 30 days, with a daily sparkline. It reads each app's own
+  "bytes written" counter about once a minute while the app is open or in the tray, without admin
+  rights. On Windows those counters include all of an app's I/O, so the numbers are an upper bound.
+  History's "Grew the most" list adds a guess like *probably Docker* when a folder name matches an
+  app that wrote a lot. Turn it off in Settings.
 - **Smart Reclaim** (Phase 3). Finds caches, build output (`node_modules`, `target`, Gradle `build`),
   temporary files, crash dumps, browser caches and old installers in Downloads. Each finding is
   labelled *Rebuilt automatically*, *Probably safe* or *Review first*. Tick items and move them to the
@@ -120,6 +126,8 @@ cargo run -p wie-scanner --example scan --release -- /path/to/folder
 cargo run -p wie-ghost --example report --release -- /
 # Print what Smart Reclaim finds in a folder
 cargo run -p wie-reclaim --example reclaim --release -- /path/to/folder
+# Print which apps wrote the most in the next 15 seconds
+cargo run -p wie-writers --example writers --release -- 15
 ```
 
 ## Versions and updates
@@ -206,6 +214,7 @@ crates/volumes   drive list and OS-reported used/free space
 crates/ghost     Ghost Space reconciliation and per-OS detectors
 crates/history   scan snapshots, growth diff, usage samples, forecast
 crates/reclaim   Smart Reclaim rules and matching
+crates/writers   per-app disk-write tracking (Phase 4)
 scripts          version:set script
 src-tauri        Tauri app: commands, scan lifecycle, permissions
 src              Svelte UI: pages (src/lib/pages), charts (src/lib/viz), components, themes
@@ -215,8 +224,8 @@ licenses         license texts of bundled third-party libraries
 
 ## Roadmap
 
-~~Phase 2: scan history and growth diff, "disk full in N days" forecast~~ (done in 0.2.0) · ~~Phase 3: smart reclaim suggestions~~ (done in 0.3.0) · Phase 4: which app wrote the data (process
-attribution) · Phase 5: faster scanners (NTFS MFT, macOS bulk attributes) ·
+~~Phase 2: scan history and growth diff, "disk full in N days" forecast~~ (done in 0.2.0) · ~~Phase 3: smart reclaim suggestions~~ (done in 0.3.0) · ~~Phase 4: which apps write the data~~ (per-app totals,
+done in 0.4.0; per-folder tracing left out by choice) · Phase 5: faster scanners (NTFS MFT, macOS bulk attributes) ·
 Phase 6: Android app and iOS viewer. See the [design doc](docs/superpowers/specs/2026-12-12-whoiseatingmystorage-design.md).
 
 ## Acknowledgements
