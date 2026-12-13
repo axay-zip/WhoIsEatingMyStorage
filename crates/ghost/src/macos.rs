@@ -1,5 +1,5 @@
 //! macOS detectors: APFS local snapshots and sibling volumes in the same
-//! APFS container. (Not yet tested on a Mac — see the README checklist.)
+//! APFS container.
 
 use crate::{Confidence, Detector, GhostItem, human};
 
@@ -32,44 +32,71 @@ pub fn snapshots_item(names: &[String]) -> Option<GhostItem> {
     })
 }
 
-/// Other volumes in the APFS container that holds `mount`, as (name, bytes).
-/// Parses `diskutil apfs list -plist`. Returns an empty list when the
-/// container cannot be identified.
-pub fn parse_apfs_siblings(plist_bytes: &[u8], mount: &str) -> Vec<(String, u64)> {
+/// Where a mounted volume lives in APFS, from `diskutil info -plist <mount>`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ApfsLocation {
+    /// The container, e.g. `disk5`.
+    pub container: String,
+    /// The mounted device, e.g. `disk5s5`, or `disk5s1s1` for the startup
+    /// disk's sealed system snapshot.
+    pub device: String,
+}
+
+/// Parses `diskutil info -plist <mount>`. `None` when the volume is not APFS.
+pub fn parse_diskutil_info(plist_bytes: &[u8]) -> Option<ApfsLocation> {
+    let root = plist::Value::from_reader(std::io::Cursor::new(plist_bytes)).ok()?;
+    let d = root.as_dictionary()?;
+    Some(ApfsLocation {
+        container: d.get("APFSContainerReference")?.as_string()?.to_string(),
+        device: d.get("DeviceIdentifier")?.as_string()?.to_string(),
+    })
+}
+
+/// True when `device` is `volume` itself or a snapshot of it
+/// (`disk5s1s1` is a snapshot of `disk5s1`; `disk5s10` is not).
+fn is_same_volume(device: &str, volume: &str) -> bool {
+    device == volume || device.strip_prefix(volume).is_some_and(|rest| rest.starts_with('s'))
+}
+
+/// Other volumes in the APFS container of the scanned volume, as (name, bytes).
+/// Parses `diskutil apfs list -plist`.
+///
+/// Left out: the scanned volume itself, and the startup disk's System and
+/// Data volumes, whose files a scan of `/` reaches through firmlinks.
+/// Returns an empty list when the container is not found.
+pub fn parse_apfs_siblings(plist_bytes: &[u8], at: &ApfsLocation) -> Vec<(String, u64)> {
     let Ok(root) = plist::Value::from_reader(std::io::Cursor::new(plist_bytes)) else {
         return vec![];
     };
-    let containers = root
-        .as_dictionary()
-        .and_then(|d| d.get("Containers"))
-        .and_then(|c| c.as_array())
-        .cloned()
-        .unwrap_or_default();
-    for c in containers {
-        let vols = c
-            .as_dictionary()
-            .and_then(|d| d.get("APFSVolumes"))
-            .and_then(|v| v.as_array())
-            .cloned()
-            .unwrap_or_default();
-        let is_ours = |v: &plist::Value| {
-            v.as_dictionary().and_then(|d| d.get("MountPoint")).and_then(|m| m.as_string()) == Some(mount)
-        };
-        if !vols.iter().any(is_ours) {
-            continue;
-        }
-        return vols
-            .iter()
-            .filter(|v| !is_ours(v))
-            .filter_map(|v| {
-                let d = v.as_dictionary()?;
-                let name = d.get("Name")?.as_string()?.to_string();
-                let used = d.get("CapacityInUse")?.as_unsigned_integer()?;
-                Some((name, used))
-            })
-            .collect();
-    }
-    vec![]
+    let Some(containers) = root.as_dictionary().and_then(|d| d.get("Containers")).and_then(|c| c.as_array())
+    else {
+        return vec![];
+    };
+    let Some(ours) = containers.iter().filter_map(|c| c.as_dictionary()).find(|c| {
+        c.get("ContainerReference").and_then(|r| r.as_string()) == Some(at.container.as_str())
+    }) else {
+        return vec![];
+    };
+    let Some(volumes) = ours.get("Volumes").and_then(|v| v.as_array()) else {
+        return vec![];
+    };
+    volumes
+        .iter()
+        .filter_map(|v| {
+            let d = v.as_dictionary()?;
+            let device = d.get("DeviceIdentifier")?.as_string()?;
+            if is_same_volume(&at.device, device) {
+                return None;
+            }
+            let roles = d.get("Roles").and_then(|r| r.as_array()).map(Vec::as_slice).unwrap_or_default();
+            if roles.iter().any(|r| matches!(r.as_string(), Some("System" | "Data"))) {
+                return None;
+            }
+            let name = d.get("Name")?.as_string()?.to_string();
+            let used = d.get("CapacityInUse")?.as_unsigned_integer()?;
+            Some((name, used))
+        })
+        .collect()
 }
 
 /// Space used by the other volumes of the same container (Preboot, VM,
@@ -128,8 +155,9 @@ mod live {
             if let Some(o) = run("/usr/bin/tmutil", &["listlocalsnapshots", &mount]) {
                 out.extend(snapshots_item(&parse_tmutil_snapshots(&String::from_utf8_lossy(&o))));
             }
-            if let Some(o) = run("/usr/sbin/diskutil", &["apfs", "list", "-plist"]) {
-                out.extend(apfs_siblings_item(&parse_apfs_siblings(&o, &mount)));
+            let at = run("/usr/sbin/diskutil", &["info", "-plist", &mount]).and_then(|o| parse_diskutil_info(&o));
+            if let (Some(at), Some(o)) = (at, run("/usr/sbin/diskutil", &["apfs", "list", "-plist"])) {
+                out.extend(apfs_siblings_item(&parse_apfs_siblings(&o, &at)));
             }
             out
         }
@@ -142,6 +170,11 @@ mod tests {
 
     const TMUTIL: &str = include_str!("../tests/fixtures/tmutil.txt");
     const APFS: &[u8] = include_bytes!("../tests/fixtures/diskutil_apfs_list.plist");
+    const INFO: &[u8] = include_bytes!("../tests/fixtures/diskutil_info.plist");
+
+    fn at(container: &str, device: &str) -> ApfsLocation {
+        ApfsLocation { container: container.into(), device: device.into() }
+    }
 
     #[test]
     fn parse_tmutil_three_snapshots() {
@@ -150,15 +183,36 @@ mod tests {
     }
 
     #[test]
-    fn parse_apfs_siblings_excludes_data_volume() {
-        let s = parse_apfs_siblings(APFS, "/System/Volumes/Data");
-        let names: Vec<&str> = s.iter().map(|(n, _)| n.as_str()).collect();
-        assert_eq!(names, vec!["Example HD", "Preboot", "VM"]);
-        assert_eq!(apfs_siblings_item(&s).unwrap().bytes, Some(11_000_000_000 + 7_000_000_000 + 2_000_000_000));
+    fn parse_diskutil_info_reads_container_and_device() {
+        assert_eq!(parse_diskutil_info(INFO), Some(at("disk7", "disk7s1s1")));
+        assert_eq!(parse_diskutil_info(b"not a plist"), None);
     }
 
     #[test]
-    fn parse_apfs_siblings_garbage_is_empty() {
-        assert!(parse_apfs_siblings(b"not a plist", "/").is_empty());
+    fn startup_disk_siblings_leave_out_system_and_data() {
+        let s = parse_apfs_siblings(APFS, &parse_diskutil_info(INFO).unwrap());
+        let names: Vec<&str> = s.iter().map(|(n, _)| n.as_str()).collect();
+        assert_eq!(names, vec!["Preboot", "Recovery", "VM"]);
+        assert_eq!(apfs_siblings_item(&s).unwrap().bytes, Some(7_000_000_000 + 1_000_000_000 + 2_000_000_000));
+    }
+
+    #[test]
+    fn other_disk_siblings_leave_out_only_the_scanned_volume() {
+        let s = parse_apfs_siblings(APFS, &at("disk9", "disk9s1"));
+        assert_eq!(s, vec![("Other Backup".to_string(), 5_000_000_000)]);
+    }
+
+    #[test]
+    fn unknown_container_or_garbage_is_empty() {
+        assert!(parse_apfs_siblings(APFS, &at("disk42", "disk42s1")).is_empty());
+        assert!(parse_apfs_siblings(b"not a plist", &at("disk7", "disk7s1")).is_empty());
+    }
+
+    #[test]
+    fn snapshot_belongs_to_its_volume_only() {
+        assert!(is_same_volume("disk5s1s1", "disk5s1"));
+        assert!(is_same_volume("disk5s1", "disk5s1"));
+        assert!(!is_same_volume("disk5s10", "disk5s1"));
+        assert!(!is_same_volume("disk5s1", "disk5s10"));
     }
 }

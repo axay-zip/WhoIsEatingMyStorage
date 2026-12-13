@@ -221,7 +221,13 @@ fn walk_dir(ctx: &Ctx, path: &Path, is_root: bool) -> Result<DirResult, Cancelle
             }
         };
         match read_entry(ctx, &entry) {
-            Ok(Some(Entry::Dir(e))) => pending_dirs.push((e, entry.path())),
+            Ok(Some(Entry::Dir(mut e))) => {
+                let p = entry.path();
+                if !ctx.opts.cross_devices && cfg!(target_os = "macos") && is_macos_data_volume_alias(&p) {
+                    e.flags |= NodeFlags::MOUNT_BOUNDARY;
+                }
+                pending_dirs.push((e, p));
+            }
             Ok(Some(Entry::Leaf(e))) => {
                 out.allocated += e.allocated;
                 out.files.push(e);
@@ -362,6 +368,19 @@ fn is_other_device(ctx: &Ctx, meta: &Metadata) -> bool {
     }
 }
 
+/// macOS: the startup disk's Data volume, mounted at `/System/Volumes/Data`.
+///
+/// On macOS `/` is a read-only system volume joined to the Data volume by
+/// firmlinks: `/Users`, `/Applications`, `/Library` … are the same folders as
+/// `/System/Volumes/Data/Users` and so on. `stat` reports the Data volume's
+/// device for `/` too, so the device check does not see a mount here, and
+/// walking both paths would count every user file twice. The scan treats this
+/// folder as a mount boundary and counts the files through the firmlinks.
+/// Pure so it can be tested on every OS.
+pub fn is_macos_data_volume_alias(path: &Path) -> bool {
+    path == Path::new("/System/Volumes/Data")
+}
+
 /// True when this inode was already counted through another hardlink.
 #[cfg(unix)]
 fn is_duplicate_link(ctx: &Ctx, meta: &Metadata) -> bool {
@@ -403,6 +422,14 @@ mod tests {
             .iter()
             .find(|c| &*t.node(**c).name == name)
             .unwrap_or_else(|| panic!("{name} not found"))
+    }
+
+    #[test]
+    fn macos_data_volume_alias_is_only_that_folder() {
+        assert!(is_macos_data_volume_alias(Path::new("/System/Volumes/Data")));
+        assert!(!is_macos_data_volume_alias(Path::new("/System/Volumes")));
+        assert!(!is_macos_data_volume_alias(Path::new("/System/Volumes/Data/Users")));
+        assert!(!is_macos_data_volume_alias(Path::new("/Volumes/Data")));
     }
 
     #[test]
