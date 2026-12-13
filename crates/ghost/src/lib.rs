@@ -19,7 +19,9 @@ use wie_scanner::{ScanStats, Tree};
 use wie_volumes::VolumeInfo;
 
 pub use linux::{deleted_open_item, parse_deleted_link, reserved_item};
-pub use macos::{apfs_siblings_item, parse_apfs_siblings, parse_tmutil_snapshots, snapshots_item};
+pub use macos::{
+    ApfsLocation, apfs_siblings_item, parse_apfs_siblings, parse_diskutil_info, parse_tmutil_snapshots, snapshots_item,
+};
 pub use windows::{ntfs_meta_item, system_files_item, vss_item, winsxs_item};
 
 /// How sure we are about an item's size.

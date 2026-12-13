@@ -49,6 +49,9 @@ pub fn list_volumes() -> Vec<VolumeInfo> {
             continue;
         }
         let mount = d.mount_point().to_path_buf();
+        if cfg!(target_os = "macos") && is_macos_system_mount(&mount) {
+            continue;
+        }
         if out.iter().any(|v| v.mount == mount) {
             continue; // bind mounts and snap loops can repeat a mount point
         }
@@ -71,6 +74,15 @@ pub fn list_volumes() -> Vec<VolumeInfo> {
     }
     out.sort_by(|a, b| b.total.cmp(&a.total));
     out
+}
+
+/// macOS: volumes under `/System/Volumes` (Data, VM, Preboot, Update …)
+/// belong to the startup disk. The Data volume's folders are already reached
+/// from `/` through firmlinks, so listing it again would show the same drive
+/// twice. Pure so it can be tested on every OS.
+pub fn is_macos_system_mount(mount: &Path) -> bool {
+    let base = Path::new("/System/Volumes");
+    mount.starts_with(base) && mount != base
 }
 
 /// `(total, free, available)` bytes for the volume holding `path`.
@@ -152,6 +164,15 @@ mod tests {
         assert!(total > 0);
         assert!(total >= free);
         assert!(free >= available);
+    }
+
+    #[test]
+    fn macos_system_mounts_are_recognised() {
+        assert!(is_macos_system_mount(Path::new("/System/Volumes/Data")));
+        assert!(is_macos_system_mount(Path::new("/System/Volumes/VM")));
+        assert!(!is_macos_system_mount(Path::new("/")));
+        assert!(!is_macos_system_mount(Path::new("/System/Volumes")));
+        assert!(!is_macos_system_mount(Path::new("/Volumes/External")));
     }
 
     #[test]

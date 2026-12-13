@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written fixture shaped like `diskutil info -plist /` (the startup disk's
+     sealed system snapshot). Only the keys the app reads; values are made up. -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>APFSContainerReference</key><string>disk7</string>
+  <key>APFSSnapshot</key><true/>
+  <key>DeviceIdentifier</key><string>disk7s1s1</string>
+  <key>MountPoint</key><string>/</string>
+</dict>
+</plist>

@@ -1,23 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Hand-written placeholder fixture shaped like `diskutil apfs list -plist`. Values are made up. -->
+<!-- Hand-written fixture shaped like `diskutil apfs list -plist` on macOS 11 and later.
+     Names, identifiers and sizes are made up. -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
   <key>Containers</key>
   <array>
     <dict>
-      <key>APFSVolumes</key>
+      <key>ContainerReference</key><string>disk7</string>
+      <key>Volumes</key>
       <array>
-        <dict><key>Name</key><string>Example HD</string><key>CapacityInUse</key><integer>11000000000</integer><key>MountPoint</key><string>/</string></dict>
-        <dict><key>Name</key><string>Example HD - Data</string><key>CapacityInUse</key><integer>250000000000</integer><key>MountPoint</key><string>/System/Volumes/Data</string></dict>
-        <dict><key>Name</key><string>Preboot</string><key>CapacityInUse</key><integer>7000000000</integer></dict>
-        <dict><key>Name</key><string>VM</string><key>CapacityInUse</key><integer>2000000000</integer></dict>
+        <dict><key>DeviceIdentifier</key><string>disk7s1</string><key>Name</key><string>Example HD</string><key>Roles</key><array><string>System</string></array><key>CapacityInUse</key><integer>11000000000</integer></dict>
+        <dict><key>DeviceIdentifier</key><string>disk7s2</string><key>Name</key><string>Example HD - Data</string><key>Roles</key><array><string>Data</string></array><key>CapacityInUse</key><integer>250000000000</integer></dict>
+        <dict><key>DeviceIdentifier</key><string>disk7s3</string><key>Name</key><string>Preboot</string><key>Roles</key><array><string>Preboot</string></array><key>CapacityInUse</key><integer>7000000000</integer></dict>
+        <dict><key>DeviceIdentifier</key><string>disk7s4</string><key>Name</key><string>Recovery</string><key>Roles</key><array><string>Recovery</string></array><key>CapacityInUse</key><integer>1000000000</integer></dict>
+        <dict><key>DeviceIdentifier</key><string>disk7s5</string><key>Name</key><string>VM</string><key>Roles</key><array><string>VM</string></array><key>CapacityInUse</key><integer>2000000000</integer></dict>
       </array>
     </dict>
     <dict>
-      <key>APFSVolumes</key>
+      <key>ContainerReference</key><string>disk9</string>
+      <key>Volumes</key>
       <array>
-        <dict><key>Name</key><string>Other Disk</string><key>CapacityInUse</key><integer>1</integer><key>MountPoint</key><string>/Volumes/Other</string></dict>
+        <dict><key>DeviceIdentifier</key><string>disk9s1</string><key>Name</key><string>Other Disk</string><key>Roles</key><array/><key>CapacityInUse</key><integer>40000000000</integer></dict>
+        <dict><key>DeviceIdentifier</key><string>disk9s2</string><key>Name</key><string>Other Backup</string><key>Roles</key><array/><key>CapacityInUse</key><integer>5000000000</integer></dict>
       </array>
     </dict>
   </array>
