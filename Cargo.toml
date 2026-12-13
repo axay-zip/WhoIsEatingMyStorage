@@ -7,6 +7,7 @@ resolver = "3"
 version = "0.5.0"
 edition = "2024"
 license = "MIT"
+repository = "https://github.com/axay-zip/WhoIsEatingMyStorage"
 rust-version = "1.94"
 
 # Release profile tuned for a small, fast binary (from the create-tauri-app template,
