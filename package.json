@@ -4,6 +4,14 @@
   "version": "0.5.0",
   "description": "Cross-platform disk usage analyzer with sunburst, treemap and icicle views and a Ghost Space explainer.",
   "license": "MIT",
+  "homepage": "https://github.com/axay-zip/WhoIsEatingMyStorage#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/axay-zip/WhoIsEatingMyStorage.git"
+  },
+  "bugs": {
+    "url": "https://github.com/axay-zip/WhoIsEatingMyStorage/issues"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

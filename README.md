@@ -1,5 +1,8 @@
 # whoiseatingmystorage
 
+[![CI](https://github.com/axay-zip/WhoIsEatingMyStorage/actions/workflows/ci.yml/badge.svg)](https://github.com/axay-zip/WhoIsEatingMyStorage/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A cross-platform disk usage analyzer. It scans a drive or folder, shows where
 the space goes as a **zoomable sunburst**, a **squarified treemap** or an
 **icicle / flame chart**, and explains the space a normal scan can't see with
@@ -95,7 +98,7 @@ See the Tauri prerequisites guide for other Linux distributions:
 ## Installation
 
 ```bash
-git clone <your-fork-url> whoiseatingmystorage
+git clone https://github.com/axay-zip/WhoIsEatingMyStorage.git whoiseatingmystorage
 cd whoiseatingmystorage
 npm ci
 ```
@@ -261,9 +264,12 @@ This project is built on these open source projects. Thank you to their authors.
 
 Full list with versions and licenses: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
+## Contributing and security
+
+Bug reports and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+Please report security problems privately as described in [SECURITY.md](SECURITY.md).
+
 ## License
 
 [MIT](LICENSE) for this project's own code. Third-party components keep their
 own licenses. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and [licenses/](licenses/).
-#   W h o I s E a t i n g M y S t o r a g e  
- 

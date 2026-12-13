@@ -15,4 +15,8 @@ vite.config.*.timestamp-*
 # OS / editor noise
 .DS_Store
 Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
 *.log
