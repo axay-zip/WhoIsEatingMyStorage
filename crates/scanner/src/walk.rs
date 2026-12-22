@@ -4,7 +4,7 @@
 //! parallel with rayon. Results come back as a nested [`DirResult`] and are
 //! inserted into the [`Tree`] on one thread at the end.
 //!
-//! Rules (see the design doc): never follow symlinks/junctions, never cross
+//! Rules: never follow symlinks/junctions, never cross
 //! into another filesystem, never open file contents, keep going when a
 //! folder cannot be read.
 
