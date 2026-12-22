@@ -229,7 +229,6 @@ crates/writers   per-app disk-write tracking (Phase 4)
 scripts          version:set script
 src-tauri        Tauri app: commands, scan lifecycle, permissions
 src              Svelte UI: pages (src/lib/pages), charts (src/lib/viz), components, themes
-docs/superpowers design doc and implementation plan
 licenses         license texts of bundled third-party libraries
 ```
 
@@ -238,7 +237,7 @@ licenses         license texts of bundled third-party libraries
 ~~Phase 2: scan history and growth diff, "disk full in N days" forecast~~ (done in 0.2.0) · ~~Phase 3: smart reclaim suggestions~~ (done in 0.3.0) · ~~Phase 4: which apps write the data~~ (per-app totals,
 done in 0.4.0; per-folder tracing left out by choice) · ~~Phase 5: faster scanners~~ (NTFS file table,
 done in 0.5.0; the macOS bulk-attribute scanner is postponed until it can be tested on a Mac) ·
-Phase 6: Android app and iOS viewer. See the [design doc](docs/superpowers/specs/2026-12-12-whoiseatingmystorage-design.md).
+Phase 6: Android app and iOS viewer.
 
 ## Acknowledgements
 

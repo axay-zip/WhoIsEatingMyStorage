@@ -2,7 +2,7 @@
 //!
 //! The OS keeps a running "bytes written" total per process. Sampling those
 //! totals regularly and taking differences gives bytes written per app per
-//! day. See `docs/superpowers/plans/2026-12-13-phase4-app-writers.md`.
+//! day.
 //!
 //! * [`Tracker`] turns cumulative per-process totals into per-app deltas.
 //! * [`WriterLog`] keeps daily totals per app and answers "top N for a period".
